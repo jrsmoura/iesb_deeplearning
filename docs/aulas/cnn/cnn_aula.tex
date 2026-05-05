@@ -1,0 +1,1510 @@
+\documentclass[12pt,a4paper]{article}
+
+% ============================================================
+%  PACOTES
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+
+% Matemática
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{bm}          % bold math
+
+
+% Layout
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+
+% Gráficos e cores
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{matrix, arrows.meta, positioning, calc, decorations.pathreplacing,
+                fit, backgrounds, shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Algoritmos
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Hyperlinks
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkblue,
+    urlcolor=darkblue,
+}
+
+% Código
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{orange!80!black},
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+% ============================================================
+%  CORES
+% ============================================================
+\definecolor{darkblue}{RGB}{0,50,120}
+\definecolor{darkgreen}{RGB}{0,100,50}
+\definecolor{darkred}{RGB}{150,0,0}
+\definecolor{lightgray}{RGB}{240,240,245}
+\definecolor{convcolor}{RGB}{70,130,180}
+\definecolor{poolcolor}{RGB}{60,179,113}
+\definecolor{fccolor}{RGB}{220,100,50}
+\definecolor{accolor}{RGB}{180,50,180}
+
+% ============================================================
+%  AMBIENTES MATEMÁTICOS
+% ============================================================
+\theoremstyle{definition}
+\newtheorem{definition}{Definição}[section]
+\newtheorem{example}{Exemplo}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{proposition}{Proposição}[section]
+\newtheorem{lemma}{Lema}[section]
+\newtheorem{corollary}{Corolário}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Observação}[section]
+\newtheorem{insight}{Insight}[section]
+
+% ============================================================
+%  COMANDOS CUSTOMIZADOS
+% ============================================================
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Loss}{\mathcal{L}}
+\newcommand{\conv}{\ast}
+\newcommand{\xcorr}{\star}
+\newcommand{\relu}{\mathrm{ReLU}}
+\newcommand{\sigmoid}{\sigma}
+\newcommand{\softmax}{\mathrm{softmax}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}
+\newcommand{\pdd}[2]{\dfrac{\partial^2 #1}{\partial #2^2}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\newcommand{\ten}[1]{\mathcal{#1}}
+\newcommand{\vect}[1]{\bm{#1}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+
+% Caixa de destaque
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{destaque}[1][]{
+  enhanced, breakable,
+  colback=darkblue!5!white,
+  colframe=darkblue!70!black,
+  fonttitle=\bfseries,
+  #1
+}
+
+\newtcolorbox{aviso}[1][]{
+  enhanced, breakable,
+  colback=orange!8!white,
+  colframe=orange!80!black,
+  fonttitle=\bfseries,
+  #1
+}
+
+\newtcolorbox{resultado}[1][]{
+  enhanced, breakable,
+  colback=darkgreen!5!white,
+  colframe=darkgreen!60!black,
+  fonttitle=\bfseries,
+  #1
+}
+
+% ============================================================
+%  CABEÇALHO / RODAPÉ
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{darkblue}{\textbf{Deep Learning — Graduação}}}
+\fancyhead[R]{\small\textcolor{darkblue}{Redes Neurais Convolucionais (CNNs)}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  FORMATAÇÃO DE SEÇÕES
+% ============================================================
+\titleformat{\section}
+  {\Large\bfseries\color{darkblue}}{\thesection}{1em}{}[\titlerule]
+\titleformat{\subsection}
+  {\large\bfseries\color{darkblue!80!black}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{darkblue!60!black}}{\thesubsubsection}{1em}{}
+
+% ============================================================
+%  DOCUMENTO
+% ============================================================
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{1.5cm}
+
+{\Huge\bfseries\color{darkblue} Redes Neurais Convolucionais}\\[0.5em]
+{\huge\color{darkblue!70!black} Convolutional Neural Networks (CNNs)}
+
+\vspace{1.5cm}
+\hrule height 2pt
+\vspace{0.4cm}
+{\large Aula para Graduação em Deep Learning}\\[0.3em]
+{\normalsize Fundamentos Matemáticos, Algoritmos e Avanços Recentes}
+\vspace{0.4cm}
+\hrule height 2pt
+
+\vspace{2cm}
+
+\begin{tikzpicture}[scale=0.85]
+  % Input
+  \foreach \y in {0,0.6,1.2,1.8,2.4}
+    \draw[fill=convcolor!20] (0,\y) rectangle (0.5,\y+0.5);
+  \node[below] at (0.25,-0.2) {\small Input};
+
+  % Conv1
+  \foreach \y in {0.3,0.9,1.5,2.1}
+    \draw[fill=convcolor!60] (1.2,\y) rectangle (1.7,\y+0.5);
+  \node[below] at (1.45,-0.2) {\small Conv};
+
+  % Pool1
+  \foreach \y in {0.55,1.15,1.75}
+    \draw[fill=poolcolor!60] (2.4,\y) rectangle (2.9,\y+0.5);
+  \node[below] at (2.65,-0.2) {\small Pool};
+
+  % Conv2
+  \foreach \y in {0.3,0.9,1.5,2.1}
+    \draw[fill=convcolor!80] (3.6,\y) rectangle (4.1,\y+0.5);
+  \node[below] at (3.85,-0.2) {\small Conv};
+
+  % Pool2
+  \foreach \y in {0.55,1.15,1.75}
+    \draw[fill=poolcolor!80] (4.8,\y) rectangle (5.3,\y+0.5);
+  \node[below] at (5.05,-0.2) {\small Pool};
+
+  % FC
+  \foreach \y in {0,0.5,1.0,1.5,2.0,2.5}
+    \draw[fill=fccolor!60] (6.2,\y) rectangle (6.7,\y+0.4);
+  \node[below] at (6.45,-0.2) {\small FC};
+
+  % Output
+  \foreach \y in {0.5,1.0,1.5}
+    \draw[fill=accolor!60] (7.6,\y) rectangle (8.1,\y+0.4);
+  \node[below] at (7.85,-0.2) {\small Out};
+
+  % Arrows
+  \foreach \y in {0.55,1.15,1.75}
+    \draw[->,thick,gray] (0.5,\y+0.2) -- (1.2,\y+0.2);
+  \foreach \y in {0.55,1.15,1.75}
+    \draw[->,thick,gray] (1.7,\y) -- (2.4,\y+0.1);
+  \foreach \y in {0.55,1.15}
+    \draw[->,thick,gray] (2.9,\y+0.25) -- (3.6,\y+0.25);
+  \foreach \y in {0.55,1.15}
+    \draw[->,thick,gray] (4.1,\y+0.25) -- (4.8,\y+0.25);
+  \draw[->,thick,gray] (5.3,1.3) -- (6.2,1.3);
+  \draw[->,thick,gray] (6.7,1.3) -- (7.6,1.3);
+\end{tikzpicture}
+
+\vspace{2cm}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Nível:}    & Graduação (Deep Learning) \\
+\textbf{Duração estimada:} & 4--5 horas \\
+\textbf{Pré-requisitos:}   & Álgebra linear, Cálculo, Redes Neurais Feedforward \\
+\bottomrule
+\end{tabular}
+
+\vfill
+{\small \today}
+\end{center}
+\end{titlepage}
+
+% ============================================================
+%  SUMÁRIO
+% ============================================================
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Motivação: Por Que CNNs?}
+% ============================================================
+
+\subsection{Onde CNNs São Utilizadas Hoje}
+
+As Redes Neurais Convolucionais permeiam virtualmente todas as áreas onde dados possuem
+\textbf{estrutura espacial ou temporal local}. A lista abaixo não é exaustiva, mas
+ilustra a ubiquidade da arquitetura:
+
+\begin{table}[htbp]
+\centering
+\caption{Aplicações industriais e científicas de CNNs}
+\begin{tabular}{>{\bfseries}p{3.5cm} p{9cm}}
+\toprule
+Domínio & Aplicações \\
+\midrule
+Visão Computacional &
+  Classificação de imagens, detecção de objetos (YOLO, DETR),
+  segmentação semântica/instância, reconhecimento facial, estimativa de
+  profundidade monocular, fluxo óptico \\[4pt]
+Diagnóstico Médico &
+  Detecção de tumores em raios-X e ressonância magnética,
+  análise de imagens histopatológicas, triagem oftalmológica,
+  segmentação de órgãos em tomografia \\[4pt]
+Veículos Autônomos &
+  Percepção de cenas, classificação de semáforos, leitura de
+  placas de trânsito, fusão de câmera + LiDAR \\[4pt]
+Processamento de Linguagem &
+  Modelos baseados em conv.~1D para classificação de texto,
+  análise de sentimento, reconhecimento de entidades \\[4pt]
+Áudio e Fala &
+  CNNs sobre espectrogramas para reconhecimento de fala,
+  detecção de palavras-chave, classificação de sons ambientes \\[4pt]
+Ciências Naturais &
+  Previsão de estrutura de proteínas, análise de sequências genômicas,
+  busca de exoplanetas em séries temporais de brilho estelar \\[4pt]
+Arte Generativa &
+  Geração de imagens (GANs, VAEs), transferência de estilo,
+  super-resolução, colorização \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{O Problema das Redes Totalmente Conectadas}
+
+Para entender por que CNNs surgiram, considere uma rede \emph{fully-connected} (FC)
+aplicada diretamente a imagens.
+
+\begin{example}[Explosão paramétrica em FC]
+Uma imagem RGB de resolução $224 \times 224$ tem
+$224 \times 224 \times 3 = 150{,}528$ valores de entrada.
+Uma única camada oculta com $4{,}096$ neurônios requer
+$150{,}528 \times 4{,}096 = 616{,}562{,}688$ parâmetros somente nessa camada.
+Com ImageNet ($\sim$1.2M de imagens), o modelo memorizaria ruído em vez de aprender
+padrões generalizáveis.
+\end{example}
+
+As limitações fundamentais de redes FC para dados de grade:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Ausência de viés indutivo espacial:} Pixels próximos são altamente
+        correlacionados, mas a FC trata todos os pares igualmente.
+  \item \textbf{Falta de invariância translacional:} Um gato no canto superior
+        esquerdo ativa neurônios diferentes de um gato no centro.
+  \item \textbf{Não escalável:} O número de parâmetros cresce como
+        $O(H \cdot W \cdot C \cdot D)$, onde $D$ é a largura da camada oculta.
+  \item \textbf{Sensível a ruído local:} Sem compartilhamento de pesos, pequenas
+        perturbações locais alteram a ativação de toda a camada.
+\end{enumerate}
+
+\begin{destaque}[title=Princípio Fundamental das CNNs]
+CNNs exploram três propriedades estruturais dos dados de grade:
+\begin{itemize}
+  \item \textbf{Localidade:} Padrões relevantes são locais (bordas, texturas).
+  \item \textbf{Compartilhamento de pesos:} O mesmo detector de borda é útil
+        em toda a imagem (\emph{weight sharing}).
+  \item \textbf{Equivariância à translação:} Se a entrada desloca, a
+        representação desloca igualmente (por construção da convolução).
+\end{itemize}
+\end{destaque}
+
+% ============================================================
+\section{História das CNNs}
+% ============================================================
+
+\subsection{Neurociência como Inspiração (1950--1980)}
+
+O caminho até as CNNs modernas começa na neurofisiologia:
+
+\begin{itemize}
+  \item \textbf{1959 — Hubel \& Wiesel:} Mapeiam o córtex visual primário (V1) do
+        gato. Identificam dois tipos de células: \emph{simples} (respondem a bordas em
+        orientações específicas dentro de campos receptivos locais) e \emph{complexas}
+        (respondem ao mesmo estímulo com certa tolerância translacional). Prêmio Nobel
+        de Medicina, 1981.
+
+  \item \textbf{1980 — Neocognitron (Fukushima):} Primeira rede inspirada nessa
+        hierarquia. Camadas ``S'' (simple, similar a convoluções) alternadas com camadas
+        ``C'' (complex, similar a \emph{pooling}). Treinada sem backpropagation.
+
+  \item \textbf{1986 — Backpropagation (Rumelhart, Hinton, Williams):} Torna viável
+        treinar redes multicamadas com gradiente descendente.
+\end{itemize}
+
+\subsection{Era LeNet (1989--1998)}
+
+Yann LeCun e colaboradores desenvolveram as primeiras CNNs treináveis por backprop:
+
+\begin{itemize}
+  \item \textbf{1989 — LeCun et al.:} CNN para reconhecimento de dígitos manuscritos
+        em cheques bancários para o Postal Service americano.
+  \item \textbf{1998 — LeNet-5:} Arquitetura clássica com 7 camadas (2 conv + 2
+        pool + 3 FC). Acurácia superior a 99\% no MNIST.
+        Introduz: convolução aprendida, \emph{average pooling}, ativação $\tanh$.
+\end{itemize}
+
+\begin{remark}
+LeNet-5 é considerada a arquitetura-mãe de todas as CNNs modernas. Sua estrutura
+\textbf{conv → pool → conv → pool → FC} é o esqueleto de redes muito mais profundas.
+\end{remark}
+
+\subsection{O Inverno e o Renascimento (1999--2012)}
+
+Entre 1999 e 2011, SVMs e métodos de \emph{kernel} dominaram visão computacional.
+CNNs eram vistas como computacionalmente proibitivas. Três catalisadores mudaram isso:
+
+\begin{enumerate}
+  \item \textbf{Grandes datasets:} ImageNet (2009) — 1.2M imagens, 1000 classes.
+  \item \textbf{GPUs:} CUDA e placas NVIDIA permitiram aceleração de 10--100$\times$.
+  \item \textbf{ReLU e Dropout:} Técnicas que amenizaram o problema de
+        \emph{vanishing gradients} e regularizaram modelos grandes.
+\end{enumerate}
+
+\subsection{Era Moderna (2012--Presente)}
+
+\begin{table}[htbp]
+\centering
+\caption{Marcos arquiteturais das CNNs}
+\begin{tabular}{>{\bfseries}p{2cm} p{2.8cm} p{8cm}}
+\toprule
+Ano & Modelo & Contribuição Principal \\
+\midrule
+2012 & AlexNet     & 5 conv + 3 FC; ReLU; Dropout; Data aug.; GPUs; Top-5 err. 15.3\% \\
+2014 & VGGNet      & Pilha de convoluções $3\times3$; profundidade 16--19 camadas \\
+2014 & GoogLeNet   & Módulo Inception; Conexões auxiliares; 22 camadas; $\sim$5M params \\
+2015 & ResNet      & Conexões residuais (\emph{skip connections}); até 152 camadas \\
+2016 & DenseNet    & Conexões densas entre todas as camadas do bloco \\
+2017 & MobileNet   & Convoluções depthwise separáveis para dispositivos móveis \\
+2017 & SENet       & Squeeze-and-Excitation: recompensa canais atencionalmente \\
+2019 & EfficientNet & Escalonamento composto de profundidade, largura e resolução \\
+2020 & ViT         & Patches de imagem como tokens; Transformer puro sem conv. \\
+2021 & ConvNeXt    & ResNet modernizada com ideias dos Transformers \\
+2023 & ConvNeXt V2 & Mascaramento de features + pretreinamento autossupervisionado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{Fundamentos Matemáticos}
+% ============================================================
+
+\subsection{Convolução Contínua}
+
+\begin{definition}[Convolução Contínua 2D]
+Dadas funções $f, g: \R^2 \to \R$ integráveis, a convolução é definida como:
+\begin{equation}
+  (f \conv g)(\vect{x}) = \int_{\R^2} f(\vect{\tau})\, g(\vect{x} - \vect{\tau})\, \dd\vect{\tau}
+  = \int_{\R^2} f(\vect{x} - \vect{\tau})\, g(\vect{\tau})\, \dd\vect{\tau}
+  \label{eq:conv2d_cont}
+\end{equation}
+\end{definition}
+
+A convolução satisfaz as seguintes propriedades:
+
+\begin{proposition}[Propriedades da Convolução]
+\label{prop:conv_props}
+\begin{align}
+  &\textbf{Comutatividade:} & f \conv g &= g \conv f \\
+  &\textbf{Associatividade:} & (f \conv g) \conv h &= f \conv (g \conv h) \\
+  &\textbf{Distributividade:} & f \conv (g + h) &= f \conv g + f \conv h \\
+  &\textbf{Equivariância à translação:} & T_{\vect{a}}f \conv g &= T_{\vect{a}}(f \conv g)
+\end{align}
+onde $T_{\vect{a}}f(\vect{x}) = f(\vect{x} - \vect{a})$ é o operador de translação.
+\end{proposition}
+
+\begin{proof}[Prova da Equivariância à Translação]
+\begin{align}
+  (T_{\vect{a}}f \conv g)(\vect{x})
+  &= \int_{\R^2} f(\vect{\tau} - \vect{a})\, g(\vect{x} - \vect{\tau})\, \dd\vect{\tau}\\
+  &\overset{u = \vect{\tau} - \vect{a}}{=}
+    \int_{\R^2} f(\vect{u})\, g(\vect{x} - \vect{a} - \vect{u})\, \dd\vect{u}\\
+  &= (f \conv g)(\vect{x} - \vect{a}) = T_{\vect{a}}(f \conv g)(\vect{x})
+\end{align}
+\end{proof}
+
+\begin{remark}
+A propriedade de equivariância à translação é o \textbf{fundamento matemático} pelo qual
+as CNNs são tão eficazes em visão computacional: um filtro treinado para detectar um
+padrão em uma posição detecta o mesmo padrão em qualquer outra posição automaticamente,
+sem parâmetros adicionais.
+\end{remark}
+
+\subsection{Correlação Cruzada Discreta}
+
+Na prática, CNNs implementam \textbf{correlação cruzada} (não convolução estrita),
+pois os filtros são aprendidos de qualquer forma e a distinção é irrelevante para otimização.
+
+\begin{definition}[Correlação Cruzada 2D Discreta]
+Dado um mapa de ativação (feature map) de entrada $\ten{X} \in \R^{H \times W}$ e
+um filtro (kernel) $\mat{K} \in \R^{k_H \times k_W}$, a correlação cruzada é:
+\begin{equation}
+  (\ten{X} \xcorr \mat{K})[i,j] = \sum_{m=0}^{k_H-1}\sum_{n=0}^{k_W-1}
+  \ten{X}[i+m,\; j+n]\cdot \mat{K}[m,n]
+  \label{eq:crosscorr2d}
+\end{equation}
+A diferença para a convolução: $(\ten{X} \conv \mat{K})[i,j] = \sum_{m}\sum_{n}
+\ten{X}[i-m,j-n]\cdot\mat{K}[m,n]$, ou seja, o kernel é \emph{flipado} na convolução.
+\end{definition}
+
+\subsection{Convolução em Tensores Multichannel}
+
+Imagens reais possuem $C_{\text{in}}$ canais (e.g., $C_{\text{in}} = 3$ para RGB).
+Uma camada convolucional transforma $C_{\text{in}}$ canais em $C_{\text{out}}$ canais.
+
+\begin{definition}[Convolução 2D Multichannel]
+Seja $\ten{X} \in \R^{C_{\text{in}} \times H \times W}$ a entrada e
+$\ten{W} \in \R^{C_{\text{out}} \times C_{\text{in}} \times k_H \times k_W}$ o tensor
+de filtros. O mapa de saída $\ten{Y} \in \R^{C_{\text{out}} \times H' \times W'}$ é:
+\begin{equation}
+  \boxed{
+  \ten{Y}[c_o, i, j]
+  = b_{c_o}
+  + \sum_{c_i=0}^{C_{\text{in}}-1}\sum_{m=0}^{k_H-1}\sum_{n=0}^{k_W-1}
+  \ten{X}[c_i,\; i \cdot s + m,\; j \cdot s + n]
+  \cdot\ten{W}[c_o, c_i, m, n]
+  }
+  \label{eq:conv_multichannel}
+\end{equation}
+onde $s$ é o \emph{stride} e $b_{c_o} \in \R$ é o bias do canal de saída $c_o$.
+\end{definition}
+
+\subsubsection{Dimensões da Saída}
+
+\begin{proposition}[Dimensões do Feature Map de Saída]
+Com entrada de altura $H$, padding $p$, stride $s$ e kernel de altura $k$:
+\begin{equation}
+  H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1
+  \label{eq:output_dim}
+\end{equation}
+Analogamente para a largura $W'$.
+\end{proposition}
+
+\begin{example}[Cálculo de dimensões]
+Entrada $224 \times 224$, kernel $7 \times 7$, stride $s=2$, padding $p=3$:
+\[
+  H' = \left\lfloor \frac{224 + 6 - 7}{2} \right\rfloor + 1 = \left\lfloor \frac{223}{2} \right\rfloor + 1 = 111 + 1 = 112
+\]
+Saída: $112 \times 112$. (Configuração da primeira camada do ResNet.)
+\end{example}
+
+\subsection{Complexidade Computacional}
+
+\begin{proposition}[Custo da Convolução 2D]
+Uma camada convolucional com parâmetros $(C_{\text{in}}, C_{\text{out}}, k_H, k_W, H', W')$
+tem:
+\begin{align}
+  \text{FLOPs} &= 2 \cdot C_{\text{in}} \cdot k_H \cdot k_W \cdot C_{\text{out}} \cdot H' \cdot W'
+  \label{eq:flops} \\
+  \text{Parâmetros} &= C_{\text{out}} \cdot (C_{\text{in}} \cdot k_H \cdot k_W + 1)
+  \label{eq:params}
+\end{align}
+\end{proposition}
+
+\begin{remark}
+O fator 2 em \eqref{eq:flops} contabiliza uma multiplicação e uma adição por
+operação MAC (\emph{Multiply-Accumulate}). Para análise assintótica, frequentemente
+reportamos apenas MACs $= C_{\text{in}} \cdot k_H \cdot k_W \cdot C_{\text{out}} \cdot H' \cdot W'$.
+\end{remark}
+
+\subsection{Representação Matricial: im2col}
+
+A implementação eficiente de convoluções reusa BLAS (Basic Linear Algebra Subprograms).
+A operação \texttt{im2col} reestrutura a entrada de modo que a convolução vira uma
+multiplicação de matrizes:
+
+Seja $\mat{X}_{col} \in \R^{(C_{\text{in}} k_H k_W) \times (H' W')}$ a matriz formada
+reorganizando os patches da entrada, e $\mat{W}_{col} \in \R^{C_{\text{out}} \times (C_{\text{in}} k_H k_W)}$
+a matriz de pesos reorganizada. Então:
+\begin{equation}
+  \mat{Y}_{col} = \mat{W}_{col}\, \mat{X}_{col} + \vect{b}\mathbf{1}^\top
+  \in \R^{C_{\text{out}} \times (H' W')}
+  \label{eq:im2col}
+\end{equation}
+
+\begin{aviso}[title=Cuidado: Memória vs.\ Velocidade]
+\texttt{im2col} duplica dados de entrada, aumentando o uso de memória em
+$\frac{k_H \cdot k_W \cdot H' \cdot W'}{H \cdot W}$ vezes. Para kernels grandes,
+essa troca pode não compensar. Alternativas: algoritmo de Winograd, FFT-based conv.
+\end{aviso}
+
+\subsection{Algoritmo de Winograd para Convolução Rápida}
+
+Para convoluções pequenas (ex. $3\times3$), o algoritmo de Winograd reduz MACs:
+
+\begin{theorem}[Winograd Minimal Filtering]
+Para filtros $F(m, r)$ com saída $m$ e kernel de tamanho $r$, o número mínimo de
+multiplicações é $m + r - 1$, versus $m \cdot r$ na correlação direta.
+\end{theorem}
+
+Para $F(2\times2, 3\times3)$ (saída $2\times2$, filtro $3\times3$):
+\[
+  \text{MACs direto}: 2\times2\times3\times3 = 36 \quad\longrightarrow\quad
+  \text{Winograd}: (2+3-1)^2 = 16 \text{ multiplicações}
+\]
+Redução de 2.25$\times$ em multiplicações (cujo custo de energia é maior que adições).
+
+\subsection{Backpropagation em Camadas Convolucionais}
+
+Seja $\ten{Y} = \ten{X} \xcorr \ten{W} + b$ a saída antes da ativação.
+Dada a perda $\Loss$ e o gradiente $\pd{\Loss}{\ten{Y}}$ (calculado da camada
+seguinte), precisamos de $\pd{\Loss}{\ten{W}}$, $\pd{\Loss}{b}$ e $\pd{\Loss}{\ten{X}}$.
+
+\begin{proposition}[Gradientes da Camada Convolucional]
+\begin{align}
+  \pd{\Loss}{\ten{W}[c_o,c_i,m,n]}
+  &= \sum_{i,j} \pd{\Loss}{\ten{Y}[c_o,i,j]}\cdot \ten{X}[c_i, is+m, js+n]
+  \label{eq:grad_W} \\[6pt]
+  \pd{\Loss}{b_{c_o}}
+  &= \sum_{i,j} \pd{\Loss}{\ten{Y}[c_o,i,j]}
+  \label{eq:grad_b} \\[6pt]
+  \pd{\Loss}{\ten{X}[c_i,h,w]}
+  &= \sum_{c_o} \sum_{m,n}
+    \pd{\Loss}{\ten{Y}\!\left[c_o,\frac{h-m}{s},\frac{w-n}{s}\right]}
+    \cdot\ten{W}[c_o,c_i,m,n]
+  \label{eq:grad_X}
+\end{align}
+onde a soma em \eqref{eq:grad_X} é apenas sobre $m,n$ válidos ($(h-m)$ divisível por $s$).
+\end{proposition}
+
+\begin{insight}
+O gradiente em relação à entrada \eqref{eq:grad_X} é ele próprio uma convolução:
+é a correlação do gradiente de saída com o kernel \emph{flipado} (convolução completa,
+\emph{full convolution}). Isso é análogo à convolução transposta (\emph{transposed
+convolution} / \emph{deconv}), usada em redes generativas e decoders semânticos.
+\end{insight}
+
+% ============================================================
+\section{Componentes de uma CNN}
+% ============================================================
+
+\subsection{Funções de Ativação}
+
+\subsubsection{ReLU e Variantes}
+
+\begin{definition}[Rectified Linear Unit]
+\begin{equation}
+  \relu(x) = \max(0, x) = x \cdot \mathbf{1}[x > 0]
+  \label{eq:relu}
+\end{equation}
+\end{definition}
+
+\textbf{Por que ReLU funciona melhor que sigmoid/tanh em redes profundas?}
+
+Para sigmoid $\sigma(x) = (1+e^{-x})^{-1}$: $\sigma'(x) = \sigma(x)(1-\sigma(x)) \leq 0.25$.
+Com $L$ camadas, $\abs{\pd{\Loss}{x_0}} \leq (0.25)^L \to 0$ exponencialmente
+(\textit{vanishing gradient problem}).
+
+Para ReLU: $\relu'(x) = \mathbf{1}[x > 0]$, que é 1 para toda unidade ativa.
+O gradiente não satura para ativações positivas.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparação de funções de ativação}
+\begin{tabular}{lllll}
+\toprule
+Ativação & Definição & Gradiente & Vantagem & Desvantagem \\
+\midrule
+Sigmoid & $\frac{1}{1+e^{-x}}$ & $\sigma(1-\sigma)$ & Saída $\in(0,1)$ & Vanishing grad. \\
+Tanh & $\frac{e^x-e^{-x}}{e^x+e^{-x}}$ & $1-\tanh^2$ & Centralizado & Vanishing grad. \\
+ReLU & $\max(0,x)$ & $\mathbf{1}[x>0]$ & Eficiente & Dying ReLU \\
+Leaky ReLU & $\max(\alpha x, x)$ & $\mathbf{1}[x>0]+\alpha\mathbf{1}[x\leq0]$ & Não morre & $\alpha$ manual \\
+ELU & $x$ se $x>0$; $\alpha(e^x-1)$ c.c. & Suave em 0 & Centralizado & Exponencial \\
+GELU & $x\,\Phi(x)$ & Suave & Estado da arte & Custo computacional \\
+SiLU/Swish & $x\cdot\sigma(x)$ & Não monotônico & Suave & Sem máx.\ global \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{GELU: A Ativação dos Transformers}
+
+\begin{definition}[Gaussian Error Linear Unit]
+\begin{equation}
+  \mathrm{GELU}(x) = x\,\Phi(x) = x \cdot \frac{1}{2}\!\left[1 + \mathrm{erf}\!\left(\frac{x}{\sqrt{2}}\right)\right]
+  \label{eq:gelu}
+\end{equation}
+onde $\Phi$ é a CDF da normal padrão.
+\end{definition}
+
+A aproximação prática (usada no GPT-2):
+\begin{equation}
+  \mathrm{GELU}(x) \approx 0.5x\left(1 + \tanh\!\left[\sqrt{2/\pi}\,(x + 0.044715x^3)\right]\right)
+\end{equation}
+
+\subsection{Normalização em Batch (Batch Normalization)}
+
+\begin{definition}[Batch Normalization]
+Dado um mini-batch $\mathcal{B} = \{x_1, \ldots, x_m\}$ de ativações de um canal:
+\begin{align}
+  \mu_\mathcal{B} &= \frac{1}{m}\sum_{i=1}^m x_i \label{eq:bn_mean}\\
+  \sigma^2_\mathcal{B} &= \frac{1}{m}\sum_{i=1}^m (x_i - \mu_\mathcal{B})^2 \label{eq:bn_var}\\
+  \hat{x}_i &= \frac{x_i - \mu_\mathcal{B}}{\sqrt{\sigma^2_\mathcal{B} + \varepsilon}} \label{eq:bn_norm}\\
+  y_i &= \gamma\,\hat{x}_i + \beta \label{eq:bn_scale}
+\end{align}
+onde $\gamma, \beta \in \R$ são parâmetros aprendíveis e $\varepsilon > 0$ é
+constante de estabilidade numérica.
+\end{definition}
+
+\textbf{Por que BatchNorm acelera o treinamento?}
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Reduz Internal Covariate Shift:} A distribuição das ativações de
+        cada camada muda durante o treino; BatchNorm estabiliza essa distribuição.
+  \item \textbf{Permite learning rates maiores:} Sem BN, LRs altas geram gradientes
+        explosivos; com BN, a normalização suaviza a superfície de perda.
+  \item \textbf{Efeito regularizador:} A estimativa de $\mu$ e $\sigma^2$ por
+        mini-batch introduz ruído, atuando como regularização implícita.
+\end{enumerate}
+
+\begin{aviso}[title=BatchNorm em Inferência]
+Durante inferência, $\mu$ e $\sigma^2$ não são calculados no batch, mas sim
+estimativas de média móvel acumuladas durante o treino:
+\[
+  \mu_{\text{test}} = (1-\alpha)\mu_{\text{test}} + \alpha\mu_\mathcal{B}, \quad
+  \sigma^2_{\text{test}} = (1-\alpha)\sigma^2_{\text{test}} + \alpha\sigma^2_\mathcal{B}
+\]
+Batch size pequeno ($< 8$) prejudica a estimativa de $\mu$ e $\sigma^2$.
+Nesses casos, prefira \textbf{Layer Norm} ou \textbf{Group Norm}.
+\end{aviso}
+
+\subsubsection{Variantes de Normalização}
+
+\begin{align}
+  \text{Layer Norm:} &\quad \hat{x} = \frac{x - \mu_L}{\sigma_L}, \quad \mu_L = \frac{1}{D}\sum_j x_j \\
+  \text{Instance Norm:} &\quad \text{normaliza sobre } H \times W \text{ para cada canal e sample} \\
+  \text{Group Norm:} &\quad \text{divide canais em grupos, normaliza dentro de cada grupo}
+\end{align}
+
+\subsection{Operações de Pooling}
+
+\begin{definition}[Max Pooling]
+Dado um patch de entrada $\ten{P} \subset \ten{X}$ de tamanho $k \times k$:
+\begin{equation}
+  y = \max_{(m,n) \in \ten{P}} \ten{X}[m,n]
+  \label{eq:maxpool}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Average Pooling]
+\begin{equation}
+  y = \frac{1}{k^2}\sum_{(m,n)\in\ten{P}} \ten{X}[m,n]
+  \label{eq:avgpool}
+\end{equation}
+\end{definition}
+
+\textbf{Gradiente do Max Pooling} (útil para backprop):
+\begin{equation}
+  \pd{\Loss}{x_{m,n}} = \pd{\Loss}{y} \cdot \mathbf{1}\!\left[(m,n) = \argmax_{(m',n')\in\ten{P}} x_{m',n'}\right]
+\end{equation}
+O gradiente passa apenas pelo elemento máximo; todos os outros recebem gradiente zero.
+
+\begin{definition}[Global Average Pooling (GAP)]
+\begin{equation}
+  y_{c} = \frac{1}{H \cdot W}\sum_{i=1}^{H}\sum_{j=1}^{W} \ten{X}[c,i,j]
+  \label{eq:gap}
+\end{equation}
+GAP colapsa o mapa espacial para um escalar por canal. Elimina camadas FC ao final,
+reduzindo parâmetros e melhorando a generalização (utilizado desde NIN, 2013).
+\end{definition}
+
+\subsection{Dropout}
+
+\begin{definition}[Dropout]
+Durante o treino, cada neurônio é desativado independentemente com probabilidade $p$:
+\begin{equation}
+  \tilde{x}_i = \frac{x_i \cdot r_i}{1-p}, \quad r_i \sim \mathrm{Bernoulli}(1-p)
+  \label{eq:dropout}
+\end{equation}
+A divisão por $(1-p)$ é o \emph{inverted dropout}: garante que a esperança da ativação
+seja a mesma em treino e teste (na inferência, usamos $\tilde{x}_i = x_i$ diretamente).
+\end{definition}
+
+\begin{proposition}[Interpretação de Conjunto]
+Dropout pode ser interpretado como treinar $2^N$ sub-redes (para $N$ neurônios)
+compartilhando pesos, e na inferência usar a média geométrica desse ensemble.
+\end{proposition}
+
+\subsection{Depthwise Separable Convolution}
+
+Introduzida no MobileNet, decompõe a convolução padrão para reduzir custo.
+
+\begin{definition}[Convolução Depthwise Separável]
+A convolução padrão $\ten{W} \in \R^{C_o \times C_i \times k \times k}$ é substituída por:
+\begin{enumerate}
+  \item \textbf{Depthwise:} $\hat{\ten{W}} \in \R^{C_i \times 1 \times k \times k}$
+        — um filtro por canal, sem mistura entre canais.
+  \item \textbf{Pointwise:} $\tilde{\ten{W}} \in \R^{C_o \times C_i \times 1 \times 1}$
+        — convolução $1\times1$ que mistura os canais.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Redução de FLOPs]
+A razão de custo entre convolução depthwise separável e padrão é:
+\begin{equation}
+  \frac{\text{FLOPs DW-Sep}}{\text{FLOPs padrão}}
+  = \frac{C_i k^2 H'W' + C_i C_o H'W'}{C_i C_o k^2 H'W'}
+  = \frac{1}{C_o} + \frac{1}{k^2}
+  \label{eq:dw_ratio}
+\end{equation}
+Para $C_o = 256$, $k = 3$: razão $\approx \frac{1}{9} \approx 8\times$ mais barato.
+\end{proposition}
+
+\subsection{Convolução $1\times1$ (Pointwise)}
+
+\begin{insight}
+A convolução $1\times1$ opera como uma transformação linear sobre os canais em cada
+posição espacial $(i,j)$ independentemente:
+\[
+  \ten{Y}[c_o, i, j] = \sum_{c_i} \ten{W}[c_o, c_i] \cdot \ten{X}[c_i, i, j] + b_{c_o}
+\]
+É equivalente a uma camada FC compartilhada entre posições. Permite:
+\begin{itemize}
+  \item Redução/expansão de dimensionalidade nos canais (gargalos do ResNet/Inception).
+  \item Combinação de informação entre canais sem alterar resolução espacial.
+  \item Aplicação de não-linearidade entre canais sem custo espacial.
+\end{itemize}
+\end{insight}
+
+% ============================================================
+\section{Arquiteturas Fundamentais}
+% ============================================================
+
+\subsection{LeNet-5 (1998)}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75, every node/.style={font=\small}]
+  \draw[fill=convcolor!30, draw=convcolor] (0,0) rectangle (1,3);
+  \node[rotate=90] at (0.5,1.5) {$32\times32\times1$};
+  \node[below] at (0.5,-0.2) {Input};
+
+  \draw[->,thick] (1,1.5) -- (2,1.5);
+
+  \draw[fill=convcolor!60, draw=convcolor] (2,0.4) rectangle (3,2.6);
+  \node[rotate=90] at (2.5,1.5) {$28\times28\times6$};
+  \node[below] at (2.5,-0.2) {C1: Conv $5\times5$};
+
+  \draw[->,thick] (3,1.5) -- (4,1.5);
+
+  \draw[fill=poolcolor!60, draw=poolcolor] (4,0.8) rectangle (5,2.2);
+  \node[rotate=90] at (4.5,1.5) {$14\times14\times6$};
+  \node[below] at (4.5,-0.2) {S2: AvgPool};
+
+  \draw[->,thick] (5,1.5) -- (6,1.5);
+
+  \draw[fill=convcolor!80, draw=convcolor] (6,0.6) rectangle (7,2.4);
+  \node[rotate=90] at (6.5,1.5) {$10\times10\times16$};
+  \node[below] at (6.5,-0.2) {C3: Conv $5\times5$};
+
+  \draw[->,thick] (7,1.5) -- (8,1.5);
+
+  \draw[fill=poolcolor!80, draw=poolcolor] (8,0.9) rectangle (9,2.1);
+  \node[rotate=90] at (8.5,1.5) {$5\times5\times16$};
+  \node[below] at (8.5,-0.2) {S4: AvgPool};
+
+  \draw[->,thick] (9,1.5) -- (10,1.5);
+
+  \draw[fill=fccolor!60, draw=fccolor] (10,1.0) rectangle (11,2.0);
+  \node[rotate=90] at (10.5,1.5) {120};
+  \node[below] at (10.5,-0.2) {C5: FC};
+
+  \draw[->,thick] (11,1.5) -- (12,1.5);
+
+  \draw[fill=fccolor!80, draw=fccolor] (12,1.1) rectangle (13,1.9);
+  \node[rotate=90] at (12.5,1.5) {84};
+  \node[below] at (12.5,-0.2) {F6: FC};
+
+  \draw[->,thick] (13,1.5) -- (14,1.5);
+
+  \draw[fill=accolor!60, draw=accolor] (14,1.2) rectangle (15,1.8);
+  \node[rotate=90] at (14.5,1.5) {10};
+  \node[below] at (14.5,-0.2) {Output};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Conexões Residuais: ResNet (2015)}
+
+O problema de \emph{degradação}: redes mais profundas têm acurácia \emph{pior} no
+treino (não apenas no teste), indicando dificuldade de otimização, não overfitting.
+
+\begin{definition}[Bloco Residual]
+Em vez de aprender o mapeamento direto $\mathcal{H}(\vect{x})$, o bloco aprende
+o \emph{resíduo}:
+\begin{equation}
+  \mathcal{F}(\vect{x}) = \mathcal{H}(\vect{x}) - \vect{x}
+  \label{eq:residual}
+\end{equation}
+A saída do bloco é:
+\begin{equation}
+  \vect{y} = \mathcal{F}(\vect{x};\,\{W_i\}) + \vect{x}
+  \label{eq:skip}
+\end{equation}
+\end{definition}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=1cm,
+  box/.style={draw, rounded corners, fill=convcolor!15,
+              minimum width=3cm, minimum height=0.7cm,
+              font=\small}
+]
+  \node[box] (conv1) {Conv $3\times3$, BN, ReLU};
+  \node[box, below=of conv1] (conv2) {Conv $3\times3$, BN};
+  \node[draw, circle, below=of conv2, fill=orange!20, font=\bfseries\small]
+        (add) {$+$};
+  \node[box, below=of add] (relu) {ReLU};
+
+  \coordinate[left=2cm of conv1] (xin);
+  \coordinate[left=2cm of add] (skip);
+
+  \draw[->] (xin) node[left]{$\vect{x}$} -- (conv1);
+  \draw[->] (conv1) -- (conv2);
+  \draw[->] (conv2) -- (add);
+  \draw[->] (add) -- (relu);
+  \draw[->] (relu) -- +(0,-0.8) node[below]{$\vect{y}$};
+
+  % skip connection
+  \draw[->,rounded corners, darkred, thick]
+    (xin) -- (skip) -- (add);
+  \node[above, darkred, font=\small] at (skip) {skip};
+\end{tikzpicture}
+\end{center}
+
+\begin{theorem}[Propagação de Gradiente em ResNets]
+Com $L$ blocos residuais e camada final $L$ expressa em termos da entrada $\vect{x}_0$:
+\begin{equation}
+  \vect{x}_L = \vect{x}_0 + \sum_{\ell=0}^{L-1} \mathcal{F}(\vect{x}_\ell; W_\ell)
+  \label{eq:resnet_unroll}
+\end{equation}
+O gradiente da perda em relação a $\vect{x}_0$ é:
+\begin{equation}
+  \pd{\Loss}{\vect{x}_0}
+  = \pd{\Loss}{\vect{x}_L} \cdot \underbrace{\left(1 + \pd{}{\vect{x}_0}\sum_\ell \mathcal{F}(\vect{x}_\ell)\right)}_{\text{nunca zero pela identidade}}
+  \label{eq:resnet_grad}
+\end{equation}
+O termo $1$ garante que o gradiente nunca vanece completamente, independentemente de
+quão mal os blocos residuais estejam condicionados.
+\end{theorem}
+
+\subsubsection{Bloco Bottleneck}
+
+Para ResNets profundas (ResNet-50, 101, 152), usa-se o bloco bottleneck:
+$1\times1$ (reduz canais) $\to$ $3\times3$ (processa) $\to$ $1\times1$ (expande canais).
+
+\begin{proposition}[Custo do Bottleneck vs.\ Bloco Básico]
+Para entrada com $256$ canais e bottleneck $64$:
+\begin{align}
+  \text{MACs básico}: & \quad 2 \times 3^2 \times 256^2 = 1{,}179{,}648 \\
+  \text{MACs bottleneck}: & \quad 256\times64 + 9\times64^2 + 64\times256 = 69{,}632 \approx 17\times \text{ menor}
+\end{align}
+\end{proposition}
+
+\subsection{Módulo Inception}
+
+\begin{definition}[Módulo Inception]
+Opera convolucões de diferentes tamanhos em paralelo e concatena os resultados:
+\begin{equation}
+  \ten{Y} = \left[\ten{X} \xcorr \mat{W}^{(1)}\;\Big|\;
+                   \ten{X} \xcorr \mat{W}^{(3)}\;\Big|\;
+                   \ten{X} \xcorr \mat{W}^{(5)}\;\Big|\;
+                   \mathrm{MaxPool}(\ten{X})\right]
+\end{equation}
+onde $[\cdot|\cdot]$ é concatenação ao longo da dimensão de canais.
+Convoluções $1\times1$ são usadas antes de $3\times3$ e $5\times5$ para reduzir
+dimensionalidade (gargalo).
+\end{definition}
+
+% ============================================================
+\section{Modelos Pré-Treinados}
+% ============================================================
+
+\subsection{ImageNet e o Benchmark Padrão}
+
+O \textbf{ImageNet Large Scale Visual Recognition Challenge (ILSVRC)} define o
+benchmark central de classificação de imagens:
+\begin{itemize}
+  \item \textbf{Dataset:} $\sim$1.2M imagens de treino, 50K validação, 100K teste.
+  \item \textbf{Task:} Classificação em 1000 classes.
+  \item \textbf{Métrica:} Top-1 e Top-5 accuracy.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Acurácia Top-1 em ImageNet (validação)}
+\begin{tabular}{lrrrl}
+\toprule
+Modelo & Top-1 (\%) & Params (M) & GFLOPs & Ano \\
+\midrule
+AlexNet       & 63.3 & 61   & 0.7   & 2012 \\
+VGG-16        & 74.4 & 138  & 15.5  & 2014 \\
+ResNet-50     & 80.4 & 25   & 4.1   & 2015 \\
+EfficientNet-B7 & 84.3 & 66 & 37.0  & 2019 \\
+ConvNeXt-XL   & 87.8 & 350  & 60.9  & 2022 \\
+ViT-G/14      & 90.5 & 1843 & 943.3 & 2022 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Disponibilização de Modelos Pré-Treinados}
+
+Principais fontes de modelos pré-treinados:
+\begin{itemize}
+  \item \textbf{torchvision.models} (PyTorch): ResNet, VGG, EfficientNet, ViT, etc.
+  \item \textbf{timm} (PyTorch Image Models): Mais de 700 arquiteturas com pesos.
+  \item \textbf{HuggingFace Hub}: Modelos multimodais, Foundation Models.
+  \item \textbf{TensorFlow Hub}: Modelos TF/Keras.
+\end{itemize}
+
+% ============================================================
+\section{Transfer Learning}
+% ============================================================
+
+\subsection{Fundamentação Teórica}
+
+\begin{definition}[Transferência de Domínio]
+Dado um domínio fonte $\mathcal{D}_S = (\mathcal{X}_S, P(X_S))$ com tarefa $\mathcal{T}_S$,
+e um domínio alvo $\mathcal{D}_T = (\mathcal{X}_T, P(X_T))$ com tarefa $\mathcal{T}_T$,
+\emph{transfer learning} utiliza o conhecimento adquirido em $(\mathcal{D}_S, \mathcal{T}_S)$
+para melhorar o desempenho em $(\mathcal{D}_T, \mathcal{T}_T)$.
+\end{definition}
+
+\begin{theorem}[Limite de Generalização com Transfer Learning (Ben-David et al., 2010)]
+O erro esperado no domínio alvo é limitado por:
+\begin{equation}
+  \varepsilon_T(h) \leq \varepsilon_S(h)
+  + d_{\mathcal{H}\Delta\mathcal{H}}(\mathcal{D}_S, \mathcal{D}_T)
+  + \lambda^*
+  \label{eq:transfer_bound}
+\end{equation}
+onde $d_{\mathcal{H}\Delta\mathcal{H}}$ é a divergência entre domínios medida pela
+hipótese $h$, e $\lambda^*$ é o erro mínimo conjunto. Isso motiva \textbf{minimizar
+a distância de domínio} (domain adaptation).
+\end{theorem}
+
+\subsection{Estratégias de Transfer Learning}
+
+\subsubsection{Feature Extraction (Congelamento Total)}
+
+Mantém todos os pesos pré-treinados fixos e treina apenas um classificador sobre
+as features extraídas:
+
+\begin{equation}
+  \hat{y} = f_\theta(\phi_{\text{frozen}}(\vect{x}))
+\end{equation}
+
+onde $\phi_{\text{frozen}}$ é o backbone congelado e $f_\theta$ é o classificador
+(geralmente uma camada FC com softmax).
+
+\textbf{Quando usar:} Dataset alvo muito pequeno ($< 1{,}000$ amostras); domínios similares.
+
+\subsubsection{Fine-Tuning Parcial}
+
+Congela as primeiras $k$ camadas e treina as camadas $k+1, \ldots, L$ mais o classificador.
+
+\textbf{Motivação:} Camadas iniciais de CNNs aprendem features genéricas (bordas, texturas);
+camadas finais aprendem features específicas da tarefa. Para domínios distintos,
+é vantajoso re-treinar camadas mais profundas.
+
+\begin{aviso}[title=Learning Rate Diferencial]
+Use learning rates distintas por grupo de camadas:
+\[
+  \eta_{\text{backbone}} \ll \eta_{\text{head}}, \quad\text{ex.:}\quad
+  \eta_{\text{backbone}} = 10^{-5}, \quad \eta_{\text{head}} = 10^{-3}
+\]
+Atualizar o backbone com LR grande destruirá os pesos pré-treinados
+(fenômeno de \emph{catastrophic forgetting}).
+\end{aviso}
+
+\subsubsection{Fine-Tuning Total}
+
+Treina todos os pesos com LR pequeno:
+\begin{equation}
+  \theta^* = \argmin_\theta \Loss_T(\theta), \quad \theta_0 = \theta_{\text{pretrained}}
+\end{equation}
+
+\textbf{Quando usar:} Dataset alvo grande; domínios bem distintos do ImageNet.
+
+\subsubsection{Comparação das Estratégias}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Estratégia & Dataset Alvo & Similaridade & Parâmetros Treináveis & Risco Overfitting \\
+\midrule
+Extração de Features & Pequeno  & Alto    & Poucos (head)  & Baixo \\
+Fine-Tuning Parcial  & Médio    & Médio   & Médios         & Médio \\
+Fine-Tuning Total    & Grande   & Baixo   & Todos          & Alto \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Curriculum e Data Augmentation no Transfer}
+
+Para datasets pequenos, a augmentation é crítica para evitar overfitting:
+
+\begin{itemize}
+  \item \textbf{Geométricas:} flip horizontal/vertical, rotação, crop aleatório,
+        perspectiva.
+  \item \textbf{Fotométricas:} brilho, contraste, saturação, jitter de cor.
+  \item \textbf{Avançadas:}
+    \begin{itemize}
+      \item \emph{Mixup}: $\tilde{x} = \lambda x_i + (1-\lambda) x_j$,
+            $\tilde{y} = \lambda y_i + (1-\lambda) y_j$, onde $\lambda \sim \mathrm{Beta}(\alpha, \alpha)$.
+      \item \emph{CutMix}: Substituição de patches retangulares entre imagens.
+      \item \emph{RandAugment}: Busca automática de políticas de augmentation.
+      \item \emph{AugMix}: Combinação de múltiplos augmentations para robustez.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Foundation Models e CLIP}
+
+\begin{definition}[CLIP — Contrastive Language-Image Pre-training]
+Treinado com pares (imagem, texto) via perda contrastiva. O objetivo de treino é:
+\begin{equation}
+  \Loss_{\text{CLIP}} = -\frac{1}{N}\sum_{i=1}^N
+  \log \frac{\exp(\langle f(x_i), g(t_i)\rangle / \tau)}
+            {\sum_{j=1}^N \exp(\langle f(x_i), g(t_j)\rangle / \tau)}
+  \label{eq:clip_loss}
+\end{equation}
+onde $f$ é o encoder visual, $g$ é o encoder de texto e $\tau > 0$ é temperatura.
+\end{definition}
+
+CLIP permite \textbf{zero-shot transfer}: classificar imagens em classes arbitrárias
+sem nenhum exemplo rotulado, usando prompts de texto como ``a photo of a \{class\}''.
+
+% ============================================================
+\section{Principais Avanços Recentes}
+% ============================================================
+
+\subsection{Vision Transformers (ViT, 2020)}
+
+\begin{definition}[Patch Embedding]
+Uma imagem $\vect{x} \in \R^{H \times W \times C}$ é dividida em $N$ patches não
+sobrepostos de tamanho $P \times P$:
+\begin{equation}
+  N = \frac{HW}{P^2}
+\end{equation}
+Cada patch é linearmente projetado para um espaço de dimensão $D$:
+\begin{equation}
+  \vect{z}_0 = [\vect{x}_{\text{cls}};\; \mat{E}\vect{x}_1^p;\; \mat{E}\vect{x}_2^p;\; \ldots;\; \mat{E}\vect{x}_N^p] + \mat{E}_{\text{pos}}
+  \label{eq:patch_emb}
+\end{equation}
+onde $\mat{E} \in \R^{D \times (P^2 C)}$ e $\mat{E}_{\text{pos}} \in \R^{(N+1)\times D}$
+são parâmetros aprendíveis.
+\end{definition}
+
+\begin{definition}[Multi-Head Self-Attention]
+Dado $\mat{Z} \in \R^{N \times D}$, o mecanismo de atenção é:
+\begin{align}
+  \mat{Q} &= \mat{Z}\mat{W}^Q, \quad \mat{K} = \mat{Z}\mat{W}^K, \quad \mat{V} = \mat{Z}\mat{W}^V \\
+  \mathrm{Attention}(\mat{Q},\mat{K},\mat{V}) &= \softmax\!\left(\frac{\mat{Q}\mat{K}^\top}{\sqrt{d_k}}\right)\mat{V}
+  \label{eq:attention}
+\end{align}
+Com $h$ cabeças paralelas, o Multi-Head Attention é:
+\begin{equation}
+  \mathrm{MHA}(\mat{Z}) = [\mathrm{head}_1;\ldots;\mathrm{head}_h]\mat{W}^O,
+  \quad \mathrm{head}_i = \mathrm{Attention}(\mat{Z}\mat{W}^Q_i, \mat{Z}\mat{W}^K_i, \mat{Z}\mat{W}^V_i)
+\end{equation}
+\end{definition}
+
+\begin{remark}
+A atenção permite que cada patch interaja com todos os outros \emph{globalmente},
+sem a localidade imposta pela convolução. Isso torna ViTs mais expressivos, mas
+requer muito mais dados para treinar do zero.
+\end{remark}
+
+\subsection{ConvNeXt (2022)}
+
+Liu et al.\ modernizaram o ResNet incorporando técnicas de treinamento e design
+dos Transformers em uma arquitetura puramente convolucional. Modificações principais:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Patchifying Stem:} Conv $4\times4$ com stride 4 substitui as
+        convoluções iniciais.
+  \item \textbf{Depthwise Conv $7\times7$:} Campo receptivo maior por canal.
+  \item \textbf{Inversão do bottleneck:} Expande canais (4$\times$) antes de
+        reduzir com DW conv.
+  \item \textbf{Substituição de ReLU por GELU.}
+  \item \textbf{Layer Norm em vez de Batch Norm.}
+  \item \textbf{Menos ativações e normalizações por bloco.}
+\end{enumerate}
+
+ConvNeXt-XL supera ViT-B com menos parâmetros em benchmarks médios, demonstrando
+que CNNs bem configuradas são ainda competitivas.
+
+\subsection{Efficient Scaling: EfficientNet}
+
+\begin{definition}[Escalonamento Composto]
+EfficientNet propõe escalar profundidade $d$, largura $w$ e resolução $r$ conjuntamente
+via coeficiente $\phi$:
+\begin{equation}
+  \text{profundidade}: d = \alpha^\phi, \quad
+  \text{largura}: w = \beta^\phi, \quad
+  \text{resolução}: r = \gamma^\phi
+  \label{eq:efficientnet_scale}
+\end{equation}
+sujeito a $\alpha \cdot \beta^2 \cdot \gamma^2 \approx 2$ (FLOPs dobram a cada
+incremento de $\phi$), onde $\alpha, \beta, \gamma$ são determinados por busca em grade.
+\end{definition}
+
+\subsection{Deformable Convolutions}
+
+Convoluções padrão amostram em uma grade regular. \textbf{Deformable Conv} (Dai et al., 2017)
+aprende offsets para adaptar a posição de amostragem à geometria dos objetos:
+
+\begin{equation}
+  \ten{Y}[i,j] = \sum_{k=1}^{K} \mat{w}_k \cdot \ten{X}\!\left[i + p_k + \Delta p_k,\; j + q_k + \Delta q_k\right]
+  \label{eq:deform_conv}
+\end{equation}
+
+onde $\{p_k, q_k\}_{k=1}^K$ são as posições regulares do kernel e $\{\Delta p_k, \Delta q_k\}$
+são os offsets aprendidos (via uma camada conv adicional). A amostragem usa interpolação
+bilinear para lidar com posições não inteiras.
+
+\subsection{Attention Mechanisms em CNNs}
+
+\subsubsection{Squeeze-and-Excitation (SE, 2018)}
+
+\begin{equation}
+  \tilde{\ten{X}}[c] = \underbrace{\sigma\!\left(\mat{W}_2\,\delta\!\left(\mat{W}_1\,\frac{1}{HW}\sum_{i,j}\ten{X}[c,i,j]\right)\right)}_{\text{escalar de atenção por canal}} \cdot \ten{X}[c]
+  \label{eq:se}
+\end{equation}
+
+onde $\delta = \relu$, $\sigma = \text{sigmoid}$, e $\mat{W}_1 \in \R^{C/r \times C}$,
+$\mat{W}_2 \in \R^{C \times C/r}$ com razão de redução $r$.
+
+\subsubsection{CBAM — Convolutional Block Attention Module (2018)}
+
+Combina atenção de canal (como SE) com atenção espacial:
+\begin{align}
+  \ten{X}' &= \mat{M}_c(\ten{X}) \otimes \ten{X} \quad \text{(atenção de canal)} \\
+  \ten{X}'' &= \mat{M}_s(\ten{X}') \otimes \ten{X}' \quad \text{(atenção espacial)}
+\end{align}
+
+\subsection{Neural Architecture Search (NAS)}
+
+Em vez de projetar arquiteturas manualmente, NAS busca automaticamente:
+
+\begin{equation}
+  \alpha^* = \argmin_{\alpha \in \mathcal{A}} \Loss_{\text{val}}(w^*(\alpha), \alpha)
+  \quad\text{sujeito a}\quad w^* = \argmin_w \Loss_{\text{train}}(w, \alpha)
+  \label{eq:nas}
+\end{equation}
+
+\textbf{DARTS} (Liu et al., 2019) relaxa o espaço de busca discreto para contínuo,
+otimizando $\alpha$ por gradiente:
+\begin{equation}
+  \bar{o}^{(i,j)}(\vect{x}) = \sum_{o \in \mathcal{O}} \frac{e^{\alpha_o^{(i,j)}}}{\sum_{o'} e^{\alpha_{o'}^{(i,j)}}} o(\vect{x})
+\end{equation}
+
+\subsection{Modelos de Geração: CNNs em GANs}
+
+\begin{definition}[GAN Convolucional — DCGAN]
+O gerador usa convoluções transpostas para upsampling:
+\begin{equation}
+  G: \vect{z} \in \R^{d_z} \longrightarrow \hat{\vect{x}} \in \R^{H \times W \times C}
+\end{equation}
+O discriminador usa convoluções com stride para downsampling e classifica real/falso.
+A perda minimax:
+\begin{equation}
+  \min_G \max_D \E_{\vect{x}\sim p_{\text{data}}}[\log D(\vect{x})]
+  + \E_{\vect{z}\sim p_z}[\log(1 - D(G(\vect{z})))]
+  \label{eq:gan_loss}
+\end{equation}
+\end{definition}
+
+\subsection{Convolução em 3D e Vídeo}
+
+Para dados volumétricos (vídeo, tomografia), convolução 3D:
+\begin{equation}
+  \ten{Y}[c_o, t, i, j] = \sum_{c_i}\sum_{\tau,m,n} \ten{X}[c_i, t+\tau, i+m, j+n]\cdot\ten{W}[c_o, c_i, \tau, m, n]
+\end{equation}
+
+\textbf{(2+1)D Convolution} (R(2+1)D): decomposição em conv espacial $1\times k\times k$
+seguida de conv temporal $k\times1\times1$, reduzindo parâmetros e melhorando a
+otimização ao adicionar não-linearidade entre as etapas.
+
+\subsection{Self-Supervised Learning com CNNs}
+
+\begin{itemize}
+  \item \textbf{SimCLR:} Aprende features por similaridade de duas augmentations da
+        mesma imagem usando perda NT-Xent:
+        \begin{equation}
+          \ell(i,j) = -\log\frac{\exp(\mathrm{sim}(z_i,z_j)/\tau)}{\sum_{k\neq i}\exp(\mathrm{sim}(z_i,z_k)/\tau)}
+        \end{equation}
+
+  \item \textbf{MAE (Masked Autoencoders):} Mascara $\sim$75\% dos patches visuais
+        e treina um ViT para reconstruí-los, aprendendo representações ricas sem rótulos.
+
+  \item \textbf{DINO:} Destilação de conhecimento sem rótulos; os patches de atenção
+        do DINO emergem como segmentações semânticas sem nenhuma supervisão de segmentação.
+\end{itemize}
+
+% ============================================================
+\section{Treinamento de CNNs: Aspectos Práticos}
+% ============================================================
+
+\subsection{Inicialização de Pesos}
+
+\begin{theorem}[Inicialização de Glorot (Xavier)]
+Para manter a variância das ativações constante através das camadas, inicialize:
+\begin{equation}
+  W \sim \mathcal{U}\!\left(-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}},\;
+                             +\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right)
+  \label{eq:glorot}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Inicialização de He (Kaiming)]
+Para ReLU, metade das unidades são zeradas na expectativa, então:
+\begin{equation}
+  W \sim \mathcal{N}\!\left(0,\; \frac{2}{n_{\text{in}}}\right)
+  \label{eq:he}
+\end{equation}
+Esta é a inicialização preferida para redes com ReLU.
+\end{theorem}
+
+\begin{proof}[Derivação Informal da Inicialização de He]
+Se $\mathrm{Var}(W) = \sigma^2$ e $x$ tem variância $\mathrm{Var}(x) = v$, então:
+\begin{align}
+  \mathrm{Var}(Wx) &= n_{\text{in}} \sigma^2 v \quad (\text{pesos i.i.d., entradas i.i.d.})
+\end{align}
+Com ReLU: $\mathrm{Var}(\relu(Wx)) \approx \frac{1}{2} n_{\text{in}} \sigma^2 v$.
+Para preservar variância ($= v$): $\sigma^2 = \frac{2}{n_{\text{in}}}$.
+\end{proof}
+
+\subsection{Algoritmo de Treinamento Completo}
+
+\begin{algorithm}[H]
+\caption{Treinamento de CNN com SGD + Momentum + BatchNorm}
+\begin{algorithmic}[1]
+\Require Dataset $\mathcal{D}$, learning rate $\eta$, momentum $\mu$, épocas $T$
+\State Inicializar pesos $\theta$ com He initialization
+\State $\vect{v} \leftarrow \vect{0}$ \Comment{Acumulador de momentum}
+\For{$t = 1, \ldots, T$}
+  \For{cada mini-batch $(\mat{X}_b, \vect{y}_b) \sim \mathcal{D}$}
+    \State \textbf{Forward pass:}
+    \For{cada camada $\ell$}
+      \State $\ten{Z}^\ell \leftarrow \ten{A}^{\ell-1} \xcorr \ten{W}^\ell + b^\ell$ \Comment{Convolução}
+      \State $\hat{\ten{Z}}^\ell \leftarrow \mathrm{BN}(\ten{Z}^\ell; \gamma^\ell, \beta^\ell)$ \Comment{Batch Norm}
+      \State $\ten{A}^\ell \leftarrow \phi(\hat{\ten{Z}}^\ell)$ \Comment{Ativação}
+    \EndFor
+    \State $\hat{\vect{y}} \leftarrow \softmax(\ten{A}^L)$
+    \State $\Loss \leftarrow -\frac{1}{|b|}\sum_i \log \hat{y}_{y_i}$ \Comment{Cross-entropy}
+    \State \textbf{Backward pass:}
+    \State Computar $\nabla_\theta \Loss$ via regra da cadeia (backprop)
+    \State \textbf{Atualização:}
+    \State $\vect{v} \leftarrow \mu\, \vect{v} + \nabla_\theta \Loss$
+    \State $\theta \leftarrow \theta - \eta\, \vect{v}$
+  \EndFor
+  \State Ajustar $\eta$ via scheduler (ex.: cosine annealing)
+\EndFor
+\Return $\theta$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Schedulers de Learning Rate}
+
+\begin{align}
+  \text{Step Decay:} &\quad \eta_t = \eta_0 \cdot \gamma^{\lfloor t/T_s \rfloor} \\
+  \text{Cosine Annealing:} &\quad \eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\!\frac{\pi t}{T}\right) \\
+  \text{Warmup Linear:} &\quad \eta_t = \eta_{\max} \cdot \frac{t}{T_w},\quad t \leq T_w
+\end{align}
+
+Treinamentos modernos usam \emph{warmup} seguido de \emph{cosine annealing}.
+
+\subsection{Regularização}
+
+\begin{itemize}
+  \item \textbf{Weight Decay} ($L_2$): $\Loss' = \Loss + \frac{\lambda}{2}\norm{\theta}^2$
+  \item \textbf{Label Smoothing:} $\tilde{y}_k = (1-\varepsilon)y_k + \varepsilon/K$,
+        suaviza alvos one-hot para evitar confiança excessiva.
+  \item \textbf{Stochastic Depth:} Desativa blocos residuais aleatoriamente com
+        probabilidade crescente em camadas mais profundas.
+\end{itemize}
+
+% ============================================================
+\section{Análise e Interpretabilidade}
+% ============================================================
+
+\subsection{Visualização de Filtros e Feature Maps}
+
+As primeiras camadas de CNNs treinadas no ImageNet aprendem filtros interpretáveis:
+detectores de borda orientados, blobs de cor, padrões de frequência — similares às
+células simples do córtex visual (Hubel \& Wiesel).
+
+\subsection{Grad-CAM}
+
+\begin{definition}[Gradient-weighted Class Activation Mapping]
+Para uma classe $c$ e feature map da última camada conv $\ten{A}^k \in \R^{H\times W}$,
+os pesos de importância são:
+\begin{equation}
+  \alpha_k^c = \underbrace{\frac{1}{HW}\sum_{i,j}}_{\text{GAP}} \pd{y^c}{\ten{A}^k_{ij}}
+  \label{eq:gradcam_weights}
+\end{equation}
+O mapa de calor é:
+\begin{equation}
+  L^c_{\text{Grad-CAM}} = \relu\!\left(\sum_k \alpha_k^c\, \ten{A}^k\right)
+  \label{eq:gradcam_map}
+\end{equation}
+\end{definition}
+
+\subsection{Receptive Field Efetivo}
+
+\begin{proposition}[Campo Receptivo Teórico]
+O campo receptivo $RF_\ell$ da camada $\ell$ cresce com a profundidade:
+\begin{equation}
+  RF_\ell = RF_{\ell-1} + (k_\ell - 1) \cdot \prod_{i=1}^{\ell-1} s_i
+\end{equation}
+onde $k_\ell$ é o tamanho do kernel e $s_i$ é o stride da camada $i$.
+\end{proposition}
+
+\begin{remark}
+O campo receptivo \emph{efetivo} (medido empiricamente) é significativamente menor
+que o teórico. Não lineares contribuições marginais de pixels distantes fazem com
+que a CNN se comporte como se tivesse um campo receptivo gaussiano no centro.
+Isso motivou pesquisas em \textbf{dilated/atrous convolutions}.
+\end{remark}
+
+\subsubsection{Convolução Dilatada (Atrous)}
+
+\begin{definition}[Convolução Dilatada]
+Com dilatação $d$, o kernel é inserido com espaçamento entre seus elementos:
+\begin{equation}
+  \ten{Y}[i,j] = \sum_{m,n} \ten{X}[i + d\cdot m,\; j + d\cdot n]\cdot\mat{K}[m,n]
+  \label{eq:dilated_conv}
+\end{equation}
+O campo receptivo efetivo cresce para $(k-1)d + 1$ sem aumento de parâmetros.
+\end{definition}
+
+Usada extensivamente em segmentação semântica (DeepLab) para manter resolução
+espacial enquanto amplia o campo receptivo.
+
+% ============================================================
+\section{Exercícios Propostos}
+% ============================================================
+
+\begin{enumerate}[label=\textbf{Ex. \arabic*.}]
+  \item \textbf{Dimensões:} Calcule as dimensões de saída de uma camada conv com
+        entrada $64\times64\times3$, 32 filtros $5\times5$, stride 1, padding ``same''.
+        Quantos parâmetros essa camada possui?
+
+  \item \textbf{Backprop:} Derive analiticamente $\pd{\Loss}{\mat{K}}$ para uma
+        convolução 1D com entrada $\vect{x} \in \R^5$, kernel $\vect{k} \in \R^3$,
+        sem padding, stride 1. Mostre que o resultado é uma correlação cruzada de
+        $\vect{x}$ com o gradiente de saída.
+
+  \item \textbf{Equivariância:} Prove formalmente que a camada Max Pooling \emph{não}
+        é equivariante à translação, mas sim invariante em certas condições.
+        Em quais condições exatas ocorre invariância?
+
+  \item \textbf{Complexidade:} Compare o número de FLOPs de:
+        (a) Conv padrão $256\to512$, kernel $3\times3$, entrada $28\times28$;
+        (b) Depthwise separável com os mesmos parâmetros.
+
+  \item \textbf{Gradiente Residual:} Usando a equação \eqref{eq:resnet_unroll},
+        explique por que uma rede residual com $L=50$ blocos sofre menos de
+        \emph{vanishing gradient} que uma rede vanilla de mesma profundidade.
+
+  \item \textbf{Transfer Learning:} Você tem 500 imagens de raios-X de tórax
+        para detectar pneumonia. Descreva detalhadamente a estratégia de transfer
+        learning que você usaria a partir de um ResNet-50 pré-treinado no ImageNet.
+        Justifique: (a) quais camadas congelar, (b) os hiperparâmetros de LR,
+        (c) técnicas de augmentation específicas para o domínio médico.
+
+  \item \textbf{Receptive Field:} Calcule o campo receptivo teórico de uma rede
+        com 3 convoluções $3\times3$ seguidas de 2 convoluções $3\times3$ dilatadas
+        com $d=2$.
+
+  \item \textbf{Winograd:} Implemente (pseudo-código) o algoritmo $F(2,3)$ de
+        Winograd para convolução 1D. Verifique que requer 4 multiplicações
+        em vez de 6.
+\end{enumerate}
+
+% ============================================================
+\section{Resumo e Perspectivas}
+% ============================================================
+
+\begin{destaque}[title=Takeaways Essenciais]
+\begin{enumerate}[label=\arabic*.]
+  \item A \textbf{convolução discreta} é o operador central de CNNs, eficiente pela
+        localidade e compartilhamento de pesos; sua equivariância à translação é uma
+        propriedade matemática, não um heurístico.
+  \item \textbf{Backpropagation em convoluções} resulta em outra convolução
+        (transposta), tornando o sistema elegantemente fechado.
+  \item \textbf{Conexões residuais} resolvem o problema de degradação via identidade
+        no gradiente; o campo de Deep Learning teria estagnado sem elas.
+  \item \textbf{Transfer learning} é a prática padrão em aplicações reais; entender
+        quais representações se transferem (early features vs.\ task-specific)
+        é fundamental para escolher a estratégia correta.
+  \item A fronteira entre CNNs e Transformers está se dissolvendo: ConvNeXt adota
+        ideias de Transformers; ViT adota patches como convoluções; híbridos são
+        o estado da arte em vários benchmarks.
+  \item \textbf{Self-supervised pretraining} está substituindo o ImageNet como
+        estratégia de inicialização, especialmente em domínios especializados.
+\end{enumerate}
+\end{destaque}
+
+\subsection{Roadmap de Estudo}
+
+Para aprofundamento, recomenda-se o seguinte roteiro:
+
+\begin{enumerate}
+  \item Implementar LeNet-5 do zero em NumPy (sem frameworks) — solidifica o backprop.
+  \item Estudar os papers originais: AlexNet (2012), ResNet (2015), EfficientNet (2019).
+  \item Implementar transfer learning em um dataset pequeno do domínio de interesse.
+  \item Estudar ViT (2020) e comparar a atenção com o campo receptivo das convoluções.
+  \item Explorar timm e HuggingFace para benchmarking de arquiteturas.
+\end{enumerate}
+
+\subsection{Referências Bibliográficas}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \item LeCun, Y. et al. (1998). Gradient-based learning applied to document recognition. \textit{Proceedings of the IEEE}.
+  \item Krizhevsky, A., Sutskever, I., Hinton, G. (2012). ImageNet classification with deep CNNs (AlexNet). \textit{NeurIPS}.
+  \item Simonyan, K., Zisserman, A. (2014). Very deep convolutional networks (VGGNet). \textit{ICLR 2015}.
+  \item Szegedy, C. et al. (2014). Going deeper with convolutions (GoogLeNet/Inception). \textit{CVPR 2015}.
+  \item He, K. et al. (2015). Deep residual learning for image recognition (ResNet). \textit{CVPR 2016}.
+  \item Huang, G. et al. (2016). Densely connected convolutional networks (DenseNet). \textit{CVPR 2017}.
+  \item Howard, A. et al. (2017). MobileNets: Efficient CNNs for mobile vision. \textit{arXiv}.
+  \item Hu, J. et al. (2018). Squeeze-and-excitation networks. \textit{CVPR 2018}.
+  \item Tan, M., Le, Q. (2019). EfficientNet: Rethinking model scaling. \textit{ICML 2019}.
+  \item Dosovitskiy, A. et al. (2020). An image is worth 16x16 words (ViT). \textit{ICLR 2021}.
+  \item Liu, Z. et al. (2022). A ConvNet for the 2020s (ConvNeXt). \textit{CVPR 2022}.
+  \item Radford, A. et al. (2021). Learning transferable visual models (CLIP). \textit{ICML 2021}.
+  \item He, K. et al. (2021). Masked autoencoders are scalable vision learners (MAE). \textit{CVPR 2022}.
+  \item Ben-David, S. et al. (2010). A theory of learning from different domains. \textit{Machine Learning}.
+  \item Goodfellow, I., Bengio, Y., Courville, A. (2016). \textit{Deep Learning}. MIT Press.
+\end{enumerate}
+
+\end{document}
