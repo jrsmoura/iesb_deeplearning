@@ -1,0 +1,1654 @@
+\documentclass[9pt,a4paper]{article}
+
+% ============================================================
+%  PACOTES
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Matemática
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{bm}
+
+% Layout
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+
+% Gráficos e cores
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{matrix, arrows.meta, positioning, calc,
+                decorations.pathreplacing, fit, backgrounds,
+                shapes.geometric, shapes.multipart, chains}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Caixas estilizadas
+\usepackage[most]{tcolorbox}
+
+% Algoritmos
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Hyperlinks
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkblue,
+    urlcolor=darkblue,
+}
+
+% Código
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange!80!black},
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  showstringspaces=false,
+  language=Python,
+}
+
+% ============================================================
+%  CORES
+% ============================================================
+\definecolor{darkblue}{RGB}{0,50,120}
+\definecolor{darkgreen}{RGB}{0,100,50}
+\definecolor{darkred}{RGB}{150,0,0}
+\definecolor{lightgray}{RGB}{240,240,240}
+\definecolor{rnncolor}{RGB}{70,130,180}
+\definecolor{lstmcolor}{RGB}{60,179,113}
+\definecolor{grucolor}{RGB}{205,133,63}
+\definecolor{warncolor}{RGB}{200,80,0}
+
+% ============================================================
+%  CAIXAS
+% ============================================================
+\tcbuselibrary{theorems, skins, breakable}
+
+\newtcolorbox{definicao}[2][]{
+  enhanced, breakable,
+  colback=darkblue!5!white,
+  colframe=darkblue!70!black,
+  title={#2},
+  fonttitle=\bfseries,
+  #1
+}
+
+\newtcolorbox{teorema}[2][]{
+  enhanced, breakable,
+  colback=darkred!5!white,
+  colframe=darkred!70!black,
+  title={#2},
+  fonttitle=\bfseries,
+  #1
+}
+
+\newtcolorbox{atencao}[2][]{
+  enhanced, breakable,
+  colback=warncolor!10!white,
+  colframe=warncolor!80!black,
+  title={#2},
+  fonttitle=\bfseries,
+  #1
+}
+
+\newtcolorbox{exemplo}[2][]{
+  enhanced, breakable,
+  colback=orange!8!white,
+  colframe=orange!70!black,
+  title={#2},
+  fonttitle=\bfseries,
+  #1
+}
+
+\newtcolorbox{resultado}[1][]{
+  enhanced, breakable,
+  colback=darkgreen!5!white,
+  colframe=darkgreen!60!black,
+  fonttitle=\bfseries,
+  #1
+}
+
+\newtcolorbox{insight}[2][]{
+  enhanced, breakable,
+  colback=lstmcolor!8!white,
+  colframe=lstmcolor!70!black,
+  title={#2},
+  fonttitle=\bfseries,
+  #1
+}
+
+% ============================================================
+%  CABEÇALHO / RODAPÉ
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{darkblue}{\textbf{Deep Learning --- Ciência de Dados e IA}}}
+\fancyhead[R]{\small\textcolor{darkblue}{RNN, LSTM e GRU}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  FORMATAÇÃO DE SEÇÕES
+% ============================================================
+\titleformat{\section}
+  {\Large\bfseries\color{darkblue}}{\thesection}{1em}{}[\titlerule]
+\titleformat{\subsection}
+  {\large\bfseries\color{darkblue!80!black}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{darkblue!60!black}}{\thesubsubsection}{1em}{}
+
+% ============================================================
+%  OPERADORES MATEMÁTICOS
+% ============================================================
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\ReLU}{ReLU}
+\DeclareMathOperator{\Loss}{\mathcal{L}}
+
+% ============================================================
+%  DOCUMENTO
+% ============================================================
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{1.5cm}
+
+{\Huge\bfseries\color{darkblue} Redes Neurais Recorrentes}\\[0.5em]
+{\huge\color{darkblue!70!black} RNN, LSTM e GRU}
+
+\vspace{1.5cm}
+\hrule height 2pt
+\vspace{0.4cm}
+{\large Deep Learning - Introdução}\\[0.3em]
+{\normalsize Fundamentos Matemáticos, Análise do Gradiente Desvanecente e Arquiteturas com Memória}
+\vspace{0.4cm}
+\hrule height 2pt
+
+\vspace{2cm}
+
+% Diagrama esquemático de uma RNN desdobrada
+\begin{tikzpicture}[
+    node distance=1.8cm,
+    cell/.style={draw=rnncolor!80!black, fill=rnncolor!20, rounded corners=4pt,
+                 minimum width=1.2cm, minimum height=1.2cm, font=\small\bfseries},
+    arr/.style={-{Stealth[scale=1.2]}, thick, color=rnncolor!80!black},
+    label/.style={font=\small\color{gray}}
+  ]
+  \node[cell] (h0) {$h_0$};
+  \node[cell, right=of h0] (h1) {$h_1$};
+  \node[cell, right=of h1] (h2) {$h_2$};
+  \node[cell, right=of h2] (h3) {$h_3$};
+
+  \draw[arr] (h0) -- (h1);
+  \draw[arr] (h1) -- (h2);
+  \draw[arr] (h2) -- (h3);
+
+  \foreach \i/\x in {1/h1, 2/h2, 3/h3} {
+    \node[label, below=0.5cm of \x] (x\i) {$x_{\i}$};
+    \draw[arr] (x\i) -- (\x);
+  }
+
+  \foreach \i/\x in {1/h1, 2/h2, 3/h3} {
+    \node[label, above=0.5cm of \x] (y\i) {$\hat{y}_{\i}$};
+    \draw[arr] (\x) -- (y\i);
+  }
+
+  \node[label, left=0.3cm of h0] {$h_{-1}{=}0$};
+\end{tikzpicture}
+
+\vspace{2cm}
+
+\begin{tabular}{rl}
+\textbf{\color{darkblue}Ementa:} & RNN Vanilla $\to$ Problema do Gradiente $\to$ LSTM $\to$ GRU\\[0.3em]
+\textbf{\color{darkblue}Pré-requisitos:} & Álgebra linear, cálculo diferencial, MLP, backpropagation\\[0.3em]
+\textbf{\color{darkblue}Referências:} & Goodfellow et al.\ (2016); Hochreiter \& Schmidhuber (1997)\\
+                   & Cho et al.\ (2014); Graves (2013)
+\end{tabular}
+
+\vfill
+
+{\small\color{gray} Aula baseada em: \textit{Deep Learning} (Goodfellow, Bengio, Courville),
+\textit{Long Short-Term Memory} (Hochreiter \& Schmidhuber, 1997),
+\textit{Learning Phrase Representations using RNN Encoder-Decoder} (Cho et al., 2014)}
+
+\end{center}
+\end{titlepage}
+
+% ============================================================
+%  SUMÁRIO
+% ============================================================
+\tableofcontents
+
+\newpage
+% ============================================================
+\section{Motivação: Por Que Sequências São Diferentes}
+% ============================================================
+
+\subsection{O Problema Fundamental}
+
+Redes neurais densas (MLP) e convolucionais (CNN) assumem que as entradas são
+\textbf{independentes e identicamente distribuídas} (\textit{i.i.d.}). Uma imagem de gato
+não depende da imagem anterior no batch. Um MLP que classifica sentimentos recebe
+a frase inteira de uma vez, sem noção de ordem.
+
+Mas o mundo está cheio de dados onde \textbf{a ordem importa}:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  \draw[fill=rnncolor!15, rounded corners=6pt] (0,0) rectangle (14,4.5);
+  \node[font=\bfseries\color{darkblue}] at (7,4.1) {Domínios com Dependência Temporal};
+
+  % Linguagem
+  \draw[fill=white, rounded corners=4pt] (0.3,0.3) rectangle (4.5,3.6);
+  \node[font=\small\bfseries\color{rnncolor}] at (2.4,3.3) {Linguagem Natural};
+  \node[font=\footnotesize, text width=3.8cm, align=center] at (2.4,2.0)
+    {``O banco é alto'' vs.\ ``Sentei no banco'' --- o significado de \textit{banco} depende do contexto anterior};
+
+  % Séries temporais
+  \draw[fill=white, rounded corners=4pt] (4.9,0.3) rectangle (9.2,3.6);
+  \node[font=\small\bfseries\color{lstmcolor}] at (7.05,3.3) {Séries Temporais};
+  \node[font=\footnotesize, text width=3.8cm, align=center] at (7.05,2.0)
+    {Previsão de preços, EEG, ECG, séries climáticas --- o valor em $t$ depende de $t{-}1, t{-}2, \ldots$};
+
+  % Voz/Música
+  \draw[fill=white, rounded corners=4pt] (9.5,0.3) rectangle (13.7,3.6);
+  \node[font=\small\bfseries\color{grucolor}] at (11.6,3.3) {Áudio e Vídeo};
+  \node[font=\footnotesize, text width=3.8cm, align=center] at (11.6,2.0)
+    {Fala, música, vídeo --- quadros consecutivos compartilham informação temporal};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Limitações de Abordagens Ingênuas}
+
+\begin{atencao}{Por que não usar MLP com janela deslizante?}
+Uma solução imediata seria concatenar as últimas $k$ entradas e alimentar um MLP:
+$\hat{y}_t = f(x_t, x_{t-1}, \ldots, x_{t-k})$. Isso falha por três razões:
+
+\begin{enumerate}
+  \item \textbf{Janela fixa}: dependências mais longas que $k$ são invisíveis.
+  \item \textbf{Sem compartilhamento de parâmetros}: o padrão ``a palavra \textit{não}
+        nega a próxima'' deve ser aprendido separadamente para cada posição $t$.
+  \item \textbf{Explosão dimensional}: para sequências longas, $k$ cresce e o
+        número de parâmetros escala linearmente.
+\end{enumerate}
+\end{atencao}
+
+A solução elegante é ter um modelo que \textbf{mantenha estado interno} entre os
+passos de tempo --- ou seja, uma \textit{memória} que evolui ao longo da sequência.
+
+\newpage
+% ============================================================
+\section{Redes Neurais Recorrentes: Fundamentos}
+% ============================================================
+
+\subsection{A Ideia Central: Estado Oculto}
+
+Uma RNN processa uma sequência $\mathbf{x} = (x_1, x_2, \ldots, x_T)$ mantendo
+um \textbf{estado oculto} $h_t \in \mathbb{R}^d$ que resume toda a informação
+relevante do passado até o instante $t$:
+
+\begin{definicao}{RNN Vanilla (Elman Network, 1990)}
+Dados:
+\begin{itemize}
+  \item $x_t \in \mathbb{R}^{n}$: entrada no instante $t$
+  \item $h_{t-1} \in \mathbb{R}^{d}$: estado oculto do instante anterior
+  \item $W_{hh} \in \mathbb{R}^{d \times d}$: matriz de transição oculto $\to$ oculto
+  \item $W_{xh} \in \mathbb{R}^{n \times d}$: matriz de entrada $\to$ oculto
+  \item $W_{hy} \in \mathbb{R}^{d \times m}$: matriz oculto $\to$ saída
+  \item $b_h \in \mathbb{R}^d,\; b_y \in \mathbb{R}^m$: vieses
+\end{itemize}
+
+As equações de atualização são:
+\begin{align}
+  \boxed{h_t = \tanh\!\left(W_{hh}\,h_{t-1} + W_{xh}\,x_t + b_h\right)}
+  \label{eq:rnn_hidden}
+\end{align}
+\begin{align}
+  \hat{y}_t = W_{hy}\,h_t + b_y
+  \label{eq:rnn_output}
+\end{align}
+com $h_0 = \mathbf{0}$ (inicialização usual) e $\hat{y}_t$ transformado por
+softmax (classificação) ou identidade (regressão).
+\end{definicao}
+
+\begin{atencao}{Notação matricial compacta}
+É muito comum condensar as duas matrizes em uma única operação:
+\[
+  h_t = \tanh\!\left(W\begin{bmatrix} h_{t-1} \\ x_t \end{bmatrix} + b_h\right),
+  \quad W = \begin{bmatrix} W_{hh} & W_{xh} \end{bmatrix} \in \mathbb{R}^{d\times(d+n)}
+\]
+Isso é equivalente à Eq.~\eqref{eq:rnn_hidden} e aparece frequentemente em
+implementações (e.g., PyTorch usa esta convenção internamente).
+\end{atencao}
+
+\subsection{Desdobramento no Tempo (Unrolling)}
+
+A característica mais importante da RNN é que os \textbf{mesmos pesos}
+$(W_{hh}, W_{xh}, W_{hy}, b_h, b_y)$ são \textbf{reutilizados a cada passo}.
+Isso é análogo ao compartilhamento de parâmetros das CNN no espaço --- aqui
+ocorre no \textit{tempo}.
+
+Visualizando a rede desdobrada para $T=3$ passos:
+
+\begin{tikzpicture}[
+    node distance=1.8cm,
+    rnn/.style={draw=rnncolor!80!black, fill=rnncolor!20, rounded corners=6pt,
+                minimum width=1.4cm, minimum height=1.4cm, font=\bfseries},
+    io/.style={font=\small\color{gray}},
+    arr/.style={-{Stealth[scale=1.1]}, thick},
+    recur/.style={-{Stealth[scale=1.1]}, thick, color=rnncolor!80!black},
+    weight/.style={font=\scriptsize\color{darkblue}, midway, above}
+  ]
+
+  % Células
+  \node[rnn, fill=gray!20, draw=gray] (h0) {$h_0$};
+  \node[rnn] (h1) [right=of h0] {$h_1$};
+  \node[rnn] (h2) [right=of h1] {$h_2$};
+  \node[rnn] (h3) [right=of h2] {$h_3$};
+
+  % Conexões recorrentes
+  \draw[recur] (h0) -- node[weight]{$W_{hh}$} (h1);
+  \draw[recur] (h1) -- node[weight]{$W_{hh}$} (h2);
+  \draw[recur] (h2) -- node[weight]{$W_{hh}$} (h3);
+
+  % Entradas (explícitas para evitar conflito com \node comando)
+  \node[io, below=1.0cm of h1] (xa) {$x_1$};
+  \node[io, below=1.0cm of h2] (xb) {$x_2$};
+  \node[io, below=1.0cm of h3] (xc) {$x_3$};
+  \draw[arr, color=darkgreen!70] (xa) -- node[right, font=\scriptsize\color{darkgreen!70}]{$W_{xh}$} (h1);
+  \draw[arr, color=darkgreen!70] (xb) -- (h2);
+  \draw[arr, color=darkgreen!70] (xc) -- (h3);
+  % Saídas
+  \node[io, above=1.0cm of h1] (ya) {$\hat{y}_1$};
+  \node[io, above=1.0cm of h2] (yb) {$\hat{y}_2$};
+  \node[io, above=1.0cm of h3] (yc) {$\hat{y}_3$};
+  \draw[arr, color=darkred!70] (h1) -- node[right, font=\scriptsize\color{darkred!70}]{$W_{hy}$} (ya);
+  \draw[arr, color=darkred!70] (h2) -- (yb);
+  \draw[arr, color=darkred!70] (h3) -- (yc);
+
+
+  \node[label, left=0.3cm of h0] {$h_{-1}{=}0$};
+  \node[font=\small, below=2.0cm of h0, text width=9cm]
+    {\textit{Nota:} as matrizes $W_{hh}$, $W_{xh}$ e $W_{hy}$ são \textbf{idênticas} em todos os passos (compartilhamento de parâmetros no tempo).};
+\end{tikzpicture}
+
+\subsection{Topologias de Entrada/Saída}
+
+A flexibilidade das RNNs permite diferentes mapeamentos sequência-para-sequência:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.78,
+    cell/.style={draw=rnncolor!70, fill=rnncolor!15, rounded corners=3pt,
+                 minimum width=0.9cm, minimum height=0.9cm, font=\scriptsize\bfseries},
+    io/.style={fill=gray!20, draw=gray, rounded corners=2pt,
+               minimum width=0.9cm, minimum height=0.6cm, font=\scriptsize},
+    arr/.style={-{Stealth}, thick, color=gray!60},
+    title/.style={font=\small\bfseries\color{darkblue}}
+  ]
+  % Many-to-One
+  \node[title] at (0.6,3.5) {Many-to-One};
+  \node[io] (mia) at (0.0, 2.2) {};
+  \node[io] (mib) at (0.6, 2.2) {};
+  \node[io] (mic) at (1.2, 2.2) {};
+  \node[cell] (mca) at (0.0, 1.4) {$h$};
+  \node[cell] (mcb) at (0.6, 1.4) {$h$};
+  \node[cell] (mcc) at (1.2, 1.4) {$h$};
+  \draw[arr] (mia)--(mca); \draw[arr] (mib)--(mcb); \draw[arr] (mic)--(mcc);
+  \draw[arr] (mca)--(mcb); \draw[arr] (mcb)--(mcc);
+  \node[io] (mo) at (0.6, 0.6) {};
+  \draw[arr] (mcc)--(mo);
+  \node[font=\tiny, align=center] at (0.6,0.0) {sentimento};
+  % One-to-Many
+  \node[title] at (4.5,3.5) {One-to-Many};
+  \node[io] (oi) at (4.2,2.2) {};
+  \node[cell] (oca) at (4.2, 1.4) {$h$};
+  \node[cell] (ocb) at (4.8, 1.4) {$h$};
+  \node[cell] (occ) at (5.4, 1.4) {$h$};
+  \node[io] (ooa) at (4.2, 0.6) {};
+  \node[io] (oob) at (4.8, 0.6) {};
+  \node[io] (ooc) at (5.4, 0.6) {};
+  \draw[arr] (oi)--(oca);
+  \draw[arr] (oca)--(ocb); \draw[arr] (ocb)--(occ);
+  \draw[arr] (oca)--(ooa); \draw[arr] (ocb)--(oob); \draw[arr] (occ)--(ooc);
+  \node[font=\tiny, align=center] at (4.8,0.0) {geração};
+  % Many-to-Many
+  \node[title] at (8.5,3.5) {Many-to-Many};
+  \node[io] (sia) at (7.8, 2.2) {};
+  \node[io] (sib) at (8.4, 2.2) {};
+  \node[io] (sic) at (9.0, 2.2) {};
+  \node[cell] (sca) at (7.8, 1.4) {$h$};
+  \node[cell] (scb) at (8.4, 1.4) {$h$};
+  \node[cell] (scc) at (9.0, 1.4) {$h$};
+  \node[io] (soa) at (7.8, 0.6) {};
+  \node[io] (sob) at (8.4, 0.6) {};
+  \node[io] (soc) at (9.0, 0.6) {};
+  \draw[arr] (sia)--(sca); \draw[arr] (sib)--(scb); \draw[arr] (sic)--(scc);
+  \draw[arr] (sca)--(scb); \draw[arr] (scb)--(scc);
+  \draw[arr] (sca)--(soa); \draw[arr] (scb)--(sob); \draw[arr] (scc)--(soc);
+  \node[font=\tiny, align=center] at (8.4,0.0) {POS tagging};
+  % Seq2Seq
+  \node[title] at (12.0,3.5) {Seq2Seq};
+  \node[io] (eia) at (11.2, 2.2) {};
+  \node[io] (eib) at (11.8, 2.2) {};
+  \node[cell] (eca) at (11.2, 1.4) {$h$};
+  \node[cell] (ecb) at (11.8, 1.4) {$h$};
+  \node[cell] (dca) at (12.6, 1.4) {$h$};
+  \node[cell] (dcb) at (13.2, 1.4) {$h$};
+  \node[io] (doa) at (12.6, 0.6) {};
+  \node[io] (dob) at (13.2, 0.6) {};
+  \draw[arr] (eia)--(eca); \draw[arr] (eib)--(ecb);
+  \draw[arr] (eca)--(ecb); \draw[arr] (ecb)--(dca); \draw[arr] (dca)--(dcb);
+  \draw[arr] (dca)--(doa); \draw[arr] (dcb)--(dob);
+  \draw[dashed, color=gray] (12.2,0.3) -- (12.2, 2.6);
+  \node[font=\tiny, align=center] at (12.2,0.0) {trad.};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+% ============================================================
+\section{Backpropagation Through Time (BPTT)}
+% ============================================================
+\subsection{Definição da Função de Perda}
+
+Para uma sequência de comprimento $T$, a perda total é a soma das perdas em cada passo:
+\[
+  \mathcal{L} = \sum_{t=1}^{T} \mathcal{L}_t(\hat{y}_t, y_t)
+\]
+
+O gradiente de $\mathcal{L}$ em relação aos pesos exige derivar pelo tempo
+porque $h_t$ depende de $h_{t-1}$, que por sua vez depende de $h_{t-2}$, etc.
+
+\subsection{Gradiente em Relação ao Estado Oculto}
+
+Pela regra da cadeia, o gradiente de $\mathcal{L}$ em relação a $h_t$ tem
+\textbf{dois} caminhos: o direto (via $\hat{y}_t$) e o futuro (via $h_{t+1}$):
+
+\[
+  \frac{\partial \mathcal{L}}{\partial h_t}
+  = \underbrace{\frac{\partial \mathcal{L}_t}{\partial h_t}}_{\text{perda local}}
+  + \underbrace{\frac{\partial \mathcal{L}}{\partial h_{t+1}}
+    \cdot \frac{\partial h_{t+1}}{\partial h_t}}_{\text{gradiente futuro propagado}}
+\]
+
+Calculando $\frac{\partial h_{t+1}}{\partial h_t}$ explicitamente (com
+$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$):
+
+\[
+  \frac{\partial h_{t+1}}{\partial h_t}
+  = \mathrm{diag}\!\left(1 - h_{t+1}^2\right) W_{hh}^{\top}
+\]
+
+onde $\mathrm{diag}(v)$ denota a matriz diagonal com os elementos de $v$ na
+diagonal (derivada da $\tanh$: $\tanh'(z) = 1 - \tanh^2(z)$).
+
+\subsection{O Produto Telescópico}
+
+Para calcular $\frac{\partial h_t}{\partial h_k}$ com $t > k$, a regra da
+cadeia gera um \textbf{produto de matrizes Jacobianas}:
+
+\begin{teorema}{Gradiente BPTT --- Produto Telescópico}
+\[
+  \frac{\partial h_t}{\partial h_k}
+  = \prod_{j=k+1}^{t} \frac{\partial h_j}{\partial h_{j-1}}
+  = \prod_{j=k+1}^{t} \mathrm{diag}\!\left(1 - h_j^2\right) W_{hh}^{\top}
+\]
+
+O gradiente de $W_{hh}$ acumula contribuições de todos os passos:
+\[
+  \frac{\partial \mathcal{L}}{\partial W_{hh}}
+  = \sum_{t=1}^{T} \sum_{k=1}^{t}
+    \frac{\partial \mathcal{L}_t}{\partial \hat{y}_t}
+    \cdot \frac{\partial \hat{y}_t}{\partial h_t}
+    \cdot \left(\prod_{j=k+1}^{t} \frac{\partial h_j}{\partial h_{j-1}}\right)
+    \cdot \frac{\partial h_k}{\partial W_{hh}}
+\]
+\end{teorema}
+
+\newpage
+% ============================================================
+\section{O Problema do Gradiente Desvanecente e Explodindo}
+% ============================================================
+
+\subsection{Análise Matemática do Desvanecimento}
+
+O produto telescópico da seção anterior é o coração do problema. Considerando
+a norma espectral (maior valor singular) de cada Jacobiana:
+
+\[
+  \left\|\frac{\partial h_t}{\partial h_k}\right\|
+  \leq \prod_{j=k+1}^{t} \left\|\mathrm{diag}(1-h_j^2)\right\| \cdot \|W_{hh}\|
+\]
+
+Como $\tanh'(z) = 1 - \tanh^2(z) \in (0,1]$, temos
+$\|\mathrm{diag}(1-h_j^2)\| \leq 1$. Portanto:
+
+\[
+  \left\|\frac{\partial h_t}{\partial h_k}\right\|
+  \leq \left(\lambda_{\max}(W_{hh})\right)^{t-k}
+\]
+
+onde $\lambda_{\max}$ é o maior valor singular de $W_{hh}$.
+
+\begin{teorema}{Desvanecimento e Explosão do Gradiente}
+Seja $\lambda = \lambda_{\max}(W_{hh}) \cdot \max_j(1 - h_j^2)$.
+\begin{itemize}
+  \item Se $\lambda < 1$: $\left\|\frac{\partial h_t}{\partial h_k}\right\| \to 0$
+        exponencialmente em $(t-k)$ $\Rightarrow$ \textbf{gradiente desvanecente}.
+        A rede ``esquece'' o passado distante.
+  \item Se $\lambda > 1$: $\left\|\frac{\partial h_t}{\partial h_k}\right\| \to \infty$
+        exponencialmente $\Rightarrow$ \textbf{gradiente explodindo}.
+        O treinamento diverge.
+\end{itemize}
+A zona segura $\lambda \approx 1$ é instável e difícil de manter.
+\end{teorema}
+
+\subsection{Evidência Intuitiva}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[
+  width=12cm, height=5cm,
+  xlabel={Distância temporal $(t - k)$},
+  ylabel={Magnitude do gradiente},
+  legend pos=north east,
+  grid=major,
+  grid style={dotted, gray!50},
+  ymin=-0.1, ymax=2.0,
+  xmin=0, xmax=10,
+]
+% Desvanecente
+\addplot[thick, color=darkred, domain=0:10, samples=50]
+  {0.7^x};
+\addlegendentry{$\lambda = 0.7$ (desvanecente)};
+
+% Estável (impossível na prática)
+\addplot[thick, color=darkgreen, dashed, domain=0:10, samples=50]
+  {1.0};
+\addlegendentry{$\lambda = 1.0$ (ideal)};
+
+% Explodindo
+\addplot[thick, color=darkblue, domain=0:10, samples=50]
+  {1.2^x};
+\addlegendentry{$\lambda = 1.2$ (explodindo)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Mitigações Parciais para RNN Vanilla}
+
+\begin{enumerate}
+  \item \textbf{Gradient clipping} (Pascanu et al., 2013): se $\|\nabla\| > \theta$,
+        reescalar $\nabla \leftarrow \theta \cdot \nabla / \|\nabla\|$. Resolve
+        a explosão, mas \textit{não} o desvanecimento.
+  \item \textbf{Inicialização ortogonal} de $W_{hh}$: mantém $\lambda \approx 1$
+        no início, mas não durante o treinamento.
+  \item \textbf{Funções de ativação alternativas} (ReLU): alivia o
+        desvanecimento, mas cria instabilidade com $\lambda > 1$.
+  \item \textbf{Arquiteturas com memória explícita}: LSTM e GRU ---
+        solução definitiva.
+\end{enumerate}
+
+
+\newpage
+% ============================================================
+\section{Long Short-Term Memory (LSTM)}
+% ============================================================
+
+\subsection{Motivação Histórica}
+
+Hochreiter \& Schmidhuber (1997) identificaram matematicamente o problema do
+gradiente desvanecente e propuseram a \textbf{LSTM} como solução. A ideia central:
+criar um \textbf{caminho de gradiente constante} dentro da célula, protegido por
+portões (gates) que aprendem quando deixar informação fluir ou ser bloqueada.
+
+\begin{insight}{A Intuição dos Portões}
+Pense em uma esteira transportadora linear que atravessa toda a sequência.
+Três portões controlam o que acontece com o que está na esteira:
+\begin{itemize}
+  \item \textbf{Portão de esquecimento} ($f_t$): o que da memória anterior deve ser descartado?
+  \item \textbf{Portão de entrada} ($i_t$): que nova informação deve ser escrita na memória?
+  \item \textbf{Portão de saída} ($o_t$): que parte da memória atual deve influenciar a saída?
+\end{itemize}
+\end{insight}
+
+\subsection{Equações Formais da LSTM}
+
+\begin{definicao}{LSTM --- Equações Completas}
+A célula LSTM mantém dois vetores de estado: o \textbf{estado de célula}
+$C_t \in \mathbb{R}^d$ (memória de longo prazo) e o \textbf{estado oculto}
+$h_t \in \mathbb{R}^d$ (saída / memória de curto prazo).
+
+Dados $x_t \in \mathbb{R}^n$, $h_{t-1} \in \mathbb{R}^d$, $C_{t-1} \in \mathbb{R}^d$,
+e a concatenação $z_t = [h_{t-1};\, x_t] \in \mathbb{R}^{d+n}$:
+
+\medskip
+\textbf{(1) Portão de esquecimento} --- decide o que esquecer de $C_{t-1}$:
+\[
+  \boxed{f_t = \sigma(W_f\, z_t + b_f)} \quad \in (0,1)^d
+\]
+
+\textbf{(2) Portão de entrada} --- decide o que escrever na célula:
+\[
+  \boxed{i_t = \sigma(W_i\, z_t + b_i)} \quad \in (0,1)^d
+\]
+
+\textbf{(3) Candidato a célula} --- conteúdo a ser potencialmente escrito:
+\[
+  \boxed{\tilde{C}_t = \tanh(W_C\, z_t + b_C)} \quad \in (-1,1)^d
+\]
+
+\textbf{(4) Atualização da célula} --- combinação linear controlada por portões:
+\[
+  \boxed{C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t}
+\]
+
+\textbf{(5) Portão de saída} --- controla o que é exposto como $h_t$:
+\[
+  \boxed{o_t = \sigma(W_o\, z_t + b_o)} \quad \in (0,1)^d
+\]
+
+\textbf{(6) Estado oculto}:
+\[
+  \boxed{h_t = o_t \odot \tanh(C_t)}
+\]
+
+onde $\odot$ denota o produto de Hadamard (elemento a elemento) e
+$\sigma$ é a função sigmoid $\sigma(z) = \frac{1}{1+e^{-z}}$.
+\end{definicao}
+
+\subsection{Diagrama da Célula LSTM}
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.9,
+    gate/.style={draw=darkblue!70, fill=darkblue!15, rounded corners=4pt,
+                 minimum width=1.0cm, minimum height=0.8cm, font=\small},
+    op/.style={draw=gray, fill=gray!20, circle, minimum size=0.6cm, font=\small},
+    arr/.style={-{Stealth[scale=0.9]}, thick},
+    cell/.style={draw=lstmcolor!80, fill=lstmcolor!10, rounded corners=6pt,
+                 minimum width=0.9cm, minimum height=0.8cm, font=\small},
+    label/.style={font=\scriptsize\color{gray}}
+  ]
+
+  % Linha de célula C (memória longa)
+  \draw[ultra thick, color=lstmcolor!70, ->] (-1.0, 3.5) -- (9.0, 3.5)
+    node[right, font=\small\color{lstmcolor!80!black}] {$C_t$};
+  \node[label] at (-1.5, 3.5) {$C_{t-1}$};
+
+  % Portão de esquecimento
+  \node[gate] (fg) at (1.0, 1.5) {$\sigma$};
+  \node[label, below=0.1] at (fg.south) {$f_t$};
+  \node[op] (mul_f) at (1.0, 3.5) {$\times$};
+  \draw[arr] (fg) -- (mul_f);
+
+  % Portão de entrada + candidato
+  \node[gate] (ig) at (3.5, 1.5) {$\sigma$};
+  \node[label, below=0.1] at (ig.south) {$i_t$};
+  \node[gate] (cg) at (5.0, 1.5) {$\tanh$};
+  \node[label, below=0.1] at (cg.south) {$\tilde{C}_t$};
+  \node[op] (mul_i) at (3.5, 2.8) {$\times$};
+  \draw[arr] (ig) -- (mul_i);
+  \draw[arr] (cg) -- (mul_i);
+  \node[op] (add_c) at (4.25, 3.5) {$+$};
+  \draw[arr] (mul_i) -- (add_c);
+  \draw[arr] (mul_f) -- (add_c);
+
+  % Tanh de saída
+  \node[gate] (tanh_out) at (6.5, 2.5) {$\tanh$};
+  \draw[arr] (add_c) -- (6.5, 3.5) -- (tanh_out);
+
+  % Portão de saída
+  \node[gate] (og) at (7.5, 1.5) {$\sigma$};
+  \node[label, below=0.1] at (og.south) {$o_t$};
+  \node[op] (mul_o) at (7.5, 2.5) {$\times$};
+  \draw[arr] (tanh_out) -- (mul_o);
+  \draw[arr] (og) -- (mul_o);
+
+  % Saída h_t
+  \draw[arr, ultra thick, color=rnncolor!80] (mul_o) -- (9.0, 2.5)
+    node[right, font=\small\color{rnncolor!80!black}] {$h_t$};
+
+  % Entradas z_t (linha horizontal inferior)
+  \draw[thick, dashed, color=gray] (-0.5, 0.8) -- (8.5, 0.8)
+    node[right, font=\scriptsize\color{gray}] {$z_t = [h_{t-1}; x_t]$};
+  \foreach \x in {1.0, 3.5, 5.0, 7.5} {
+    \draw[arr, color=gray] (\x, 0.8) -- (\x, 1.2);
+  }
+
+  % Rótulos
+  \node[font=\footnotesize\bfseries, text=darkred] at (1.0, 4.2) {Esquecer};
+  \node[font=\footnotesize\bfseries, text=darkgreen] at (4.25, 4.2) {Escrever};
+  \node[font=\footnotesize\bfseries, text=darkblue] at (7.5, 4.2) {Expor};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Por Que a LSTM Resolve o Desvanecimento?}
+
+A chave está na \textbf{equação de atualização da célula}:
+\[
+  C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t
+\]
+
+O gradiente de $\mathcal{L}$ em relação a $C_{t-1}$ através desse caminho é:
+\[
+  \frac{\partial C_t}{\partial C_{t-1}} = \mathrm{diag}(f_t)
+\]
+
+Isso é \textit{apenas} uma multiplicação elementar por $f_t$ --- sem
+multiplicação por $W_{hh}$, sem composição com $\tanh$'! O gradiente flui
+pela ``esteira'' $C$ com atenuação controlada apenas pelo portão $f_t$.
+
+\begin{resultado}[title={Gradiente na Célula LSTM}]
+Ao longo de $k$ passos através do estado de célula:
+\[
+  \frac{\partial C_t}{\partial C_{t-k}}
+  = \prod_{j=1}^{k} \mathrm{diag}(f_{t-j+1})
+\]
+Se $f_j \approx 1$ (``não esqueça''), o gradiente se mantém próximo de 1
+por muitos passos --- dependências longas são preservadas.
+Se $f_j \approx 0$ (``esqueça''), o gradiente é zerado --- a rede aprende
+a apagar memória irrelevante.
+
+Isso elimina o desvanecimento exponencial observado na RNN Vanilla.
+\end{resultado}
+
+\subsection{Contagem de Parâmetros}
+
+Uma célula LSTM com entrada de dimensão $n$ e estado oculto de dimensão $d$
+contém \textbf{4 matrizes de peso} (para os portões $f$, $i$, $o$ e o candidato $\tilde{C}$):
+
+\[
+  \text{Parâmetros} = 4 \times \left[(d + n) \times d + d\right]
+  = 4d(d + n + 1)
+\]
+
+\begin{exemplo}{Exemplo concreto}
+$n = 128$ (embedding), $d = 256$ (oculto):
+\[
+  4 \times 256 \times (256 + 128 + 1) = 4 \times 256 \times 385 = \mathbf{394{,}240 \text{ parâmetros}}
+\]
+Compare com uma RNN Vanilla: $d^2 + nd + d = 256^2 + 128 \times 256 + 256 \approx \mathbf{99{,}072 \text{ parâmetros}}$.
+O custo da LSTM é $\approx 4\times$ maior --- justificado para dependências longas.
+\end{exemplo}
+
+\newpage
+% ============================================================
+\section{Gated Recurrent Unit (GRU)}
+% ============================================================
+
+\subsection{Motivação: Simplificando a LSTM}
+
+Cho et al.\ (2014) propuseram a \textbf{GRU} como uma simplificação da LSTM
+com desempenho comparável em muitas tarefas. A GRU:
+\begin{itemize}
+  \item Elimina o estado de célula separado ($C_t$), fundindo-o com $h_t$
+  \item Usa apenas \textbf{dois portões} em vez de três
+  \item É mais eficiente computacionalmente
+\end{itemize}
+
+\begin{definicao}{GRU --- Equações Completas}
+Dados $x_t \in \mathbb{R}^n$, $h_{t-1} \in \mathbb{R}^d$:
+
+\medskip
+\textbf{(1) Portão de reset} --- controla quanto do passado influencia o candidato:
+\[
+  \boxed{r_t = \sigma(W_r [h_{t-1};\, x_t] + b_r)} \quad \in (0,1)^d
+\]
+
+\textbf{(2) Portão de atualização} --- decide o balanço entre passado e presente:
+\[
+  \boxed{z_t = \sigma(W_z [h_{t-1};\, x_t] + b_z)} \quad \in (0,1)^d
+\]
+
+\textbf{(3) Candidato ao estado oculto}:
+\[
+  \boxed{\tilde{h}_t = \tanh\!\left(W_h [r_t \odot h_{t-1};\, x_t] + b_h\right)}
+\]
+
+\textbf{(4) Estado oculto final} --- interpolação linear:
+\[
+  \boxed{h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t}
+\]
+\end{definicao}
+
+\subsection{Diagrama da Célula GRU}
+
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.9,
+    gate/.style={draw=grucolor!80!black, fill=grucolor!20, rounded corners=4pt,
+                 minimum width=1.0cm, minimum height=0.8cm, font=\small},
+    op/.style={draw=gray, fill=gray!20, circle, minimum size=0.6cm, font=\small},
+    arr/.style={-{Stealth[scale=0.9]}, thick},
+    label/.style={font=\scriptsize\color{gray}}
+  ]
+
+  % Linha h (estado oculto único)
+  \draw[ultra thick, color=grucolor!70, ->] (-1.0, 3.5) -- (9.0, 3.5)
+    node[right, font=\small\color{grucolor!80!black}] {$h_t$};
+  \node[label] at (-1.5, 3.5) {$h_{t-1}$};
+
+  % Portão de atualização controla interpolação
+  \node[gate] (zg) at (6.0, 1.5) {$\sigma$};
+  \node[label, below=0.1] at (zg.south) {$z_t$};
+
+  % Portão de reset
+  \node[gate] (rg) at (2.0, 1.5) {$\sigma$};
+  \node[label, below=0.1] at (rg.south) {$r_t$};
+
+  % Produto r_t * h_{t-1}
+  \node[op] (mul_r) at (2.0, 2.8) {$\times$};
+  \draw[arr] (rg) -- (mul_r);
+  \draw[arr, color=grucolor!70] (-1.0, 3.5) -- (-1.0, 2.8) -- (mul_r);
+
+  % Candidato
+  \node[gate] (hg) at (4.0, 2.5) {$\tanh$};
+  \node[label, below=0.1] at (hg.south) {$\tilde{h}_t$};
+  \draw[arr] (mul_r) -- (hg);
+
+  % Interpolação final
+  \node[op] (add_h) at (7.0, 3.5) {$+$};
+  % (1-z)*h_{t-1}
+  \node[op] (comp_z) at (7.0, 2.8) {$\times$};
+  % z*h_tilde
+  \node[op] (mul_z) at (5.5, 2.8) {$\times$};
+
+  \draw[arr] (zg) -- (comp_z);
+  \draw[arr] (zg) -- (mul_z);
+  \draw[arr] (hg) -- (mul_z);
+  \draw[arr] (mul_z) -- (add_h);
+  \draw[arr] (comp_z) -- (add_h);
+  \draw[arr, color=grucolor!70] (4.0, 3.5) -- (comp_z);
+
+  % Saída
+  \draw[arr, ultra thick, color=grucolor!70] (add_h) -- (9.0, 3.5);
+
+  % Entradas
+  \draw[thick, dashed, color=gray] (-0.5, 0.8) -- (8.0, 0.8)
+    node[right, font=\scriptsize\color{gray}] {$[h_{t-1}; x_t]$};
+  \foreach \x in {2.0, 4.0, 6.0} {
+    \draw[arr, color=gray] (\x, 0.8) -- (\x, 1.2);
+  }
+
+  \node[font=\footnotesize\bfseries, text=darkred] at (2.0, 4.2) {Reset};
+  \node[font=\footnotesize\bfseries, text=darkblue] at (6.0, 4.2) {Atualização};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Análise dos Portões da GRU}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Portão} & \textbf{Valor extremo} & \textbf{Efeito} \\
+\midrule
+\multirow{2}{*}{$r_t \to 0$} & Reset completo & $\tilde{h}_t = \tanh(W_h x_t)$: ignora $h_{t-1}$\\
+$r_t \to 1$ & Sem reset & Comportamento de RNN Vanilla \\
+\midrule
+\multirow{2}{*}{$z_t \to 0$} & Não atualiza & $h_t = h_{t-1}$: memória congelada \\
+$z_t \to 1$ & Atualização total & $h_t = \tilde{h}_t$: descarta o passado \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{insight}{GRU como LSTM Simplificada}
+A GRU ``funde'' os portões de entrada e esquecimento da LSTM em um único
+portão de atualização $z_t$: note que $h_t = (1-z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$
+é exatamente análogo a $C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t$, mas
+com a restrição $f_t + i_t = 1$ (i.e., $f_t = 1 - z_t$, $i_t = z_t$).
+\end{insight}
+
+\subsection{Contagem de Parâmetros da GRU}
+
+\[
+  \text{Parâmetros GRU} = 3 \times \left[(d + n) \times d + d\right] = 3d(d+n+1)
+\]
+
+Comparando com LSTM ($4d(d+n+1)$), a GRU tem $\approx 25\%$ menos parâmetros.
+
+\newpage
+% ============================================================
+\section{Comparação: RNN Vanilla vs.\ LSTM vs.\ GRU}
+% ============================================================
+
+\subsection{Tabela Comparativa}
+
+\begin{center}
+\begin{longtable}{@{}p{3.0cm}p{3.5cm}p{3.5cm}p{3.5cm}@{}}
+\toprule
+\textbf{Aspecto} & \textbf{RNN Vanilla} & \textbf{LSTM} & \textbf{GRU} \\
+\midrule
+\endhead
+Estados internos & $h_t$ (1 vetor) & $h_t$, $C_t$ (2 vetores) & $h_t$ (1 vetor) \\[4pt]
+Portões & Nenhum & $f_t$, $i_t$, $o_t$ (3) & $r_t$, $z_t$ (2) \\[4pt]
+Parâmetros & $d^2 + nd$ & $4d(d+n+1)$ & $3d(d+n+1)$ \\[4pt]
+Gradiente & Desvanece/explode & Controlado (via $C_t$) & Controlado \\[4pt]
+Memória longa & Muito fraca & Excelente & Boa \\[4pt]
+Velocidade treino & Rápido & Mais lento & Moderado \\[4pt]
+Casos de uso & Dependências curtas & NLP, texto, voz & NLP, séries temporais \\[4pt]
+Quando usar & Raramente & Referência padrão & Alternativa eficiente \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\subsection{Qual Escolher na Prática?}
+
+\begin{atencao}{Conselho Prático}
+\begin{enumerate}
+  \item Em 2024+, \textbf{Transformers} superaram LSTM/GRU em NLP, tradução e geração.
+        Use LSTM/GRU quando: (a) a sequência é muito longa (>10k tokens) e memória
+        é limitada; (b) dados são séries temporais contínuas (ECG, preços, sensores);
+        (c) você precisa de processamento estritamente online (passo a passo).
+  \item Entre LSTM e GRU: a literatura não mostra vencedor consistente.
+        \textbf{GRU é preferível} quando parâmetros são escassos ou velocidade importa.
+        \textbf{LSTM é preferível} quando a tarefa requer memória muito longa e precisa.
+  \item Experimento ablativo: treine ambos por época, compare validação --- decida empiricamente.
+\end{enumerate}
+\end{atencao}
+
+
+\newpage
+% ============================================================
+\section{Variantes Importantes}
+% ============================================================
+
+\subsection{RNNs Bidirecionais}
+
+Uma limitação fundamental de RNNs direcionais é que $h_t$ depende apenas
+de $x_1, \ldots, x_t$ --- mas muitas tarefas precisam de contexto futuro
+(e.g., tradução, POS tagging).
+
+\begin{definicao}{RNN Bidirecional (BiRNN)}
+Execute duas RNNs em paralelo sobre a mesma sequência:
+\begin{align*}
+  \overrightarrow{h}_t &= f_{\text{fwd}}(x_t, \overrightarrow{h}_{t-1})
+  \quad &\text{(esquerda} \to \text{direita)} \\
+  \overleftarrow{h}_t &= f_{\text{bwd}}(x_t, \overleftarrow{h}_{t+1})
+  \quad &\text{(direita} \to \text{esquerda)}
+\end{align*}
+
+A representação completa do passo $t$ combina os dois estados:
+\[
+  h_t = [\overrightarrow{h}_t;\, \overleftarrow{h}_t] \in \mathbb{R}^{2d}
+\]
+
+\textbf{Limitação}: BiRNN requer acesso a \textit{toda} a sequência $\Rightarrow$
+não pode ser usada em geração autoregressiva em tempo real.
+\end{definicao}
+
+\subsection{RNNs Profundas (Deep RNNs)}
+
+Empilhar múltiplas camadas recorrentes cria representações hierárquicas:
+
+\[
+  h_t^{(\ell)} = f\!\left(h_{t-1}^{(\ell)},\, h_t^{(\ell-1)}\right),
+  \quad \ell = 1, \ldots, L
+\]
+
+onde $h_t^{(0)} = x_t$ (entrada) e $h_t^{(L)}$ é usado para a saída.
+Na prática, $L \in \{2, 3, 4\}$ camadas; mais do que isso raramente ajuda
+sem atalhos residuais.
+
+\subsection{Dropout em RNNs}
+
+Aplicar dropout na direção temporal (entre passos) destrói a memória
+--- portanto, a abordagem correta é \textbf{dropout somente nas conexões verticais}
+(entre camadas):
+
+\begin{definicao}{Variational Dropout (Gal \& Ghahramani, 2016)}
+Use a \textbf{mesma máscara de dropout} em todos os passos de tempo para
+uma dada sequência:
+\[
+  \tilde{h}_t^{(\ell)} = h_t^{(\ell)} \odot \bm{\epsilon},
+  \quad \bm{\epsilon} \sim \text{Bernoulli}(1-p)^d \text{ (amostrado uma vez por sequência)}
+\]
+Isso regulariza sem interromper o fluxo de gradiente temporal.
+\end{definicao}
+
+\subsection{Atenção sobre RNNs: O Caminho para o Transformer}
+
+O \textbf{mecanismo de atenção} (Bahdanau et al., 2015) surgiu como extensão
+de RNNs para resolver o \textit{bottleneck} do vetor de contexto em Seq2Seq:
+
+\[
+  \alpha_{t,s} = \frac{\exp(e_{t,s})}{\sum_{s'} \exp(e_{t,s'})},
+  \quad e_{t,s} = a(h_t^{\text{dec}}, h_s^{\text{enc}})
+\]
+\[
+  c_t = \sum_{s} \alpha_{t,s}\, h_s^{\text{enc}}
+\]
+
+A atenção permite acesso direto a \textit{qualquer} posição da sequência de
+entrada --- independente da distância. Isso eventualmente tornou o componente
+recorrente supérfluo, levando ao \textbf{Transformer} (Vaswani et al., 2017).
+
+\newpage
+% ============================================================
+\section{Backpropagation Through Time: Algoritmo Completo}
+% ============================================================
+
+\begin{algorithm}[H]
+\caption{BPTT Truncado para LSTM}
+\begin{algorithmic}[1]
+\Require Sequência $(x_1,\ldots,x_T)$, rótulos $(y_1,\ldots,y_T)$,
+         janela de truncamento $\tau$, parâmetros $\theta$
+\State Inicializar $h_0 = \mathbf{0}$, $C_0 = \mathbf{0}$
+\For{$t = 1$ \textbf{to} $T$}
+  \State Calcular $f_t, i_t, \tilde{C}_t, o_t$ (forward pass da célula LSTM)
+  \State $C_t \leftarrow f_t \odot C_{t-1} + i_t \odot \tilde{C}_t$
+  \State $h_t \leftarrow o_t \odot \tanh(C_t)$
+  \State $\hat{y}_t \leftarrow W_{hy} h_t + b_y$
+  \State Acumular perda: $\mathcal{L} \mathrel{+}= \mathcal{L}_t(\hat{y}_t, y_t)$
+  \If{$t \mod \tau = 0$} \Comment{Truncar BPTT a cada $\tau$ passos}
+    \State Calcular $\nabla_\theta \mathcal{L}$ pelos últimos $\tau$ passos
+    \State Aplicar gradient clipping: $\nabla \leftarrow \min\!\left(1, \frac{\delta}{\|\nabla\|}\right) \nabla$
+    \State Atualizar $\theta \leftarrow \theta - \eta\, \nabla_\theta \mathcal{L}$
+    \State Resetar $\mathcal{L} = 0$ (mas manter $h_t$, $C_t$ como estado inicial)
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Gradientes da LSTM: Derivação}
+
+Definindo $\delta^h_t = \frac{\partial \mathcal{L}}{\partial h_t}$ e
+$\delta^C_t = \frac{\partial \mathcal{L}}{\partial C_t}$, as equações de
+retropropagação da LSTM são:
+
+\begin{align}
+  \delta^h_t &= \frac{\partial \mathcal{L}_t}{\partial h_t}
+               + W_{hy}^\top \frac{\partial \mathcal{L}_t}{\partial \hat{y}_t}
+               + \delta^h_{t+1,\text{futuro}} \\[6pt]
+  \delta^C_t &= \delta^h_t \odot o_t \odot (1 - \tanh^2(C_t))
+               + \delta^C_{t+1} \odot f_{t+1} \\[6pt]
+  \delta^{o}_t &= \delta^h_t \odot \tanh(C_t) \\
+  \delta^{f}_t &= \delta^C_t \odot C_{t-1} \\
+  \delta^{i}_t &= \delta^C_t \odot \tilde{C}_t \\
+  \delta^{\tilde{C}}_t &= \delta^C_t \odot i_t
+\end{align}
+
+Os gradientes de cada portão propagam-se para os respectivos pesos:
+\[
+  \nabla_{W_f} \mathcal{L} = \sum_t \delta^f_t \odot f_t \odot (1 - f_t) \cdot z_t^\top
+\]
+(e analogamente para $W_i$, $W_o$, $W_C$).
+
+\newpage
+% ============================================================
+\section{Implementação em TensorFlow / Keras}
+% ============================================================
+
+As implementações a seguir usam \textbf{TensorFlow 2.x} com a API Keras
+funcional e subclassing. O estilo segue boas práticas de produção:
+\texttt{tf.keras.Model} para modelos reutilizáveis, \texttt{GradientTape}
+para controle explícito do gradiente, e \texttt{tf.data.Dataset} para
+pipelines de dados eficientes.
+
+\subsection{LSTMCell do Zero (Implementação Manual)}
+
+A implementação manual expõe cada equação da LSTM explicitamente, tornando
+direta a correspondência com o formalismo matemático da Seção~5.
+
+\begin{lstlisting}[caption={LSTMCell manual em TensorFlow --- equacoes explicitas}]
+import tensorflow as tf
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class LSTMConfig:
+    input_size: int
+    hidden_size: int
+    num_layers: int = 1
+    dropout: float = 0.0
+    bidirectional: bool = False
+
+
+class LSTMCellManual(tf.keras.layers.AbstractRNNCell):
+    """
+    Celula LSTM implementada explicitamente.
+    Mapeia as 6 equacoes da Secao 5:
+      f_t, i_t, C_tilde, C_t, o_t, h_t
+    """
+
+    def __init__(self, hidden_size: int, **kwargs):
+        super().__init__(**kwargs)
+        self.hidden_size = hidden_size
+        # Quatro projecoes fundidas: [f, i, g, o]
+        # W: (input_size + hidden_size) -> 4 * hidden_size
+        self.W = tf.keras.layers.Dense(
+            4 * hidden_size, use_bias=True, name="gates"
+        )
+
+    @property
+    def state_size(self):
+        # state = [h, c]  (lista de tamanhos)
+        return [self.hidden_size, self.hidden_size]
+
+    @property
+    def output_size(self):
+        return self.hidden_size
+
+    def call(self, inputs, states):
+        h_prev, c_prev = states   # cada um: (batch, hidden_size)
+
+        # z_t = [h_{t-1}; x_t]  ->  (batch, hidden + input)
+        z = tf.concat([h_prev, inputs], axis=-1)
+
+        # Projecao conjunta e divisao nos 4 portoes
+        gates = self.W(z)                         # (batch, 4*hidden)
+        f, i, g, o = tf.split(gates, 4, axis=-1)
+
+        # Eq. (1)-(3): portoes e candidato
+        f_t = tf.sigmoid(f)       # forget gate
+        i_t = tf.sigmoid(i)       # input gate
+        c_tilde = tf.tanh(g)      # candidato a celula
+        o_t = tf.sigmoid(o)       # output gate
+
+        # Eq. (4): atualizacao da celula --- caminho linear sem tanh!
+        c_new = f_t * c_prev + i_t * c_tilde
+
+        # Eq. (5)-(6): estado oculto
+        h_new = o_t * tf.tanh(c_new)
+
+        return h_new, [h_new, c_new]
+
+    def get_initial_state(self, inputs=None, batch_size=None, dtype=None):
+        return [
+            tf.zeros((batch_size, self.hidden_size), dtype=dtype),
+            tf.zeros((batch_size, self.hidden_size), dtype=dtype),
+        ]
+\end{lstlisting}
+
+\subsection{Classificador de Sequências com BiLSTM}
+
+\begin{lstlisting}[caption={Classificador many-to-one com BiLSTM via Keras subclassing}]
+class SequenceClassifier(tf.keras.Model):
+    """
+    Classificador de sequencias (many-to-one).
+    Arquitetura: Embedding -> BiLSTM(s) -> Dropout -> Dense
+    """
+
+    def __init__(self, cfg: LSTMConfig, vocab_size: int, num_classes: int):
+        super().__init__()
+
+        self.embedding = tf.keras.layers.Embedding(
+            input_dim=vocab_size,
+            output_dim=cfg.input_size,
+            mask_zero=True,   # ignora padding (0) no LSTM
+            name="embedding",
+        )
+        self.dropout_emb = tf.keras.layers.Dropout(cfg.dropout)
+
+        self.lstm_layers = []
+        for layer_idx in range(cfg.num_layers):
+            # return_sequences=True em todas exceto a ultima
+            return_seq = (layer_idx < cfg.num_layers - 1)
+            lstm = tf.keras.layers.LSTM(
+                units=cfg.hidden_size,
+                return_sequences=return_seq,
+                dropout=cfg.dropout,
+                recurrent_dropout=0.0,
+                name=f"lstm_{layer_idx}",
+            )
+            if cfg.bidirectional:
+                lstm = tf.keras.layers.Bidirectional(
+                    lstm, merge_mode="concat",
+                    name=f"bilstm_{layer_idx}"
+                )
+            self.lstm_layers.append(lstm)
+
+        direction_factor = 2 if cfg.bidirectional else 1
+        self.dropout_out = tf.keras.layers.Dropout(cfg.dropout)
+        self.classifier = tf.keras.layers.Dense(
+            num_classes,
+            activation="softmax" if num_classes > 1 else "sigmoid",
+            name="classifier",
+        )
+
+    def call(self, tokens, training=False):
+        # tokens: (batch, seq_len) dtype=int32
+        x = self.embedding(tokens)
+        x = self.dropout_emb(x, training=training)
+        for lstm in self.lstm_layers:
+            x = lstm(x, training=training)
+        x = self.dropout_out(x, training=training)
+        return self.classifier(x)
+
+
+def build_and_train(cfg: LSTMConfig, vocab_size: int, num_classes: int,
+                    x_train, y_train, x_val, y_val):
+    model = SequenceClassifier(cfg, vocab_size, num_classes)
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(
+            learning_rate=1e-3,
+            clipnorm=1.0,   # gradient clipping por norma
+        ),
+        loss="sparse_categorical_crossentropy",
+        metrics=["accuracy"],
+    )
+    callbacks = [
+        tf.keras.callbacks.EarlyStopping(
+            patience=3, restore_best_weights=True
+        ),
+        tf.keras.callbacks.ReduceLROnPlateau(factor=0.5, patience=2),
+    ]
+    return model.fit(
+        x_train, y_train,
+        validation_data=(x_val, y_val),
+        epochs=20, batch_size=64, callbacks=callbacks,
+    )
+\end{lstlisting}
+
+\subsection{GRU para Séries Temporais com \texttt{GradientTape}}
+
+O uso de \texttt{tf.GradientTape} expõe o gradient clipping explicitamente
+--- equivalente direto do algoritmo BPTT truncado da Seção~9.
+
+\begin{lstlisting}[caption={GRU forecaster com loop de treino manual e tf.data}]
+class GRUForecaster(tf.keras.Model):
+    """
+    Previsao de series temporais multivariadas.
+    Entrada: (batch, seq_len, num_features)
+    Saida:   (batch, horizon)
+    """
+
+    def __init__(
+        self,
+        num_features: int,
+        hidden_size: int,
+        num_layers: int,
+        horizon: int,
+        dropout: float = 0.2,
+    ):
+        super().__init__()
+
+        self.gru_layers = []
+        for i in range(num_layers):
+            return_seq = (i < num_layers - 1)
+            self.gru_layers.append(
+                tf.keras.layers.GRU(
+                    units=hidden_size,
+                    return_sequences=return_seq,
+                    dropout=dropout,
+                    name=f"gru_{i}",
+                )
+            )
+        # Cabeca de regressao: hidden -> hidden//2 -> horizon
+        self.head = tf.keras.Sequential([
+            tf.keras.layers.Dense(hidden_size // 2, activation="gelu"),
+            tf.keras.layers.Dropout(dropout),
+            tf.keras.layers.Dense(horizon, name="forecast"),
+        ], name="forecast_head")
+
+    def call(self, x, training=False):
+        for gru in self.gru_layers:
+            x = gru(x, training=training)
+        return self.head(x, training=training)
+
+
+@tf.function  # compila para grafo: mais rapido em GPU/TPU
+def train_step(
+    model: GRUForecaster,
+    optimizer: tf.keras.optimizers.Optimizer,
+    x: tf.Tensor,
+    y: tf.Tensor,
+    max_grad_norm: float = 1.0,
+) -> tf.Tensor:
+    with tf.GradientTape() as tape:
+        y_pred = model(x, training=True)
+        loss = tf.keras.losses.MeanSquaredError()(y, y_pred)
+
+    grads = tape.gradient(loss, model.trainable_variables)
+
+    # Gradient clipping global por norma (Pascanu et al., 2013)
+    grads, _ = tf.clip_by_global_norm(grads, max_grad_norm)
+
+    optimizer.apply_gradients(zip(grads, model.trainable_variables))
+    return loss
+
+
+def make_dataset(
+    series: tf.Tensor,   # (T, num_features)
+    seq_len: int,
+    horizon: int,
+    batch_size: int,
+    shuffle: bool = True,
+) -> tf.data.Dataset:
+    """Janela deslizante: x=(seq_len, features), y=(horizon,)."""
+    n = tf.shape(series)[0] - seq_len - horizon + 1
+
+    def extract(i):
+        x = series[i : i + seq_len]
+        y = series[i + seq_len : i + seq_len + horizon, 0]
+        return x, y
+
+    ds = tf.data.Dataset.from_tensor_slices(tf.range(n))
+    if shuffle:
+        ds = ds.shuffle(n, reshuffle_each_iteration=True)
+    ds = ds.map(extract, num_parallel_calls=tf.data.AUTOTUNE)
+    return ds.batch(batch_size).prefetch(tf.data.AUTOTUNE)
+\end{lstlisting}
+
+\subsection{RNN Vanilla como \texttt{AbstractRNNCell}}
+
+\begin{lstlisting}[caption={RNN Vanilla customizada para estudo do gradiente desvanecente}]
+class VanillaRNNCell(tf.keras.layers.AbstractRNNCell):
+    """
+    h_t = tanh(W_hh * h_{t-1} + W_xh * x_t + b)
+    Inicializacao ortogonal de W_hh: mantem espectro ~1 no inicio.
+    """
+
+    def __init__(self, hidden_size: int, **kwargs):
+        super().__init__(**kwargs)
+        self.hidden_size = hidden_size
+
+    def build(self, input_shape):
+        n = input_shape[-1]
+        d = self.hidden_size
+        self.W_xh = self.add_weight(
+            shape=(n, d), initializer="glorot_uniform", name="W_xh"
+        )
+        # Inicializacao ortogonal recomendada para W_hh
+        self.W_hh = self.add_weight(
+            shape=(d, d), initializer="orthogonal", name="W_hh"
+        )
+        self.b = self.add_weight(
+            shape=(d,), initializer="zeros", name="b"
+        )
+
+    @property
+    def state_size(self):
+        return self.hidden_size
+
+    @property
+    def output_size(self):
+        return self.hidden_size
+
+    def call(self, inputs, states):
+        h_prev = states[0]
+        h_new = tf.tanh(
+            tf.matmul(inputs, self.W_xh)
+            + tf.matmul(h_prev, self.W_hh)
+            + self.b
+        )
+        return h_new, [h_new]
+
+
+def build_vanilla_rnn(
+    input_size: int, hidden_size: int, output_size: int
+) -> tf.keras.Model:
+    """Envolve VanillaRNNCell com tf.keras.layers.RNN."""
+    inputs = tf.keras.Input(shape=(None, input_size))
+    rnn_out = tf.keras.layers.RNN(
+        VanillaRNNCell(hidden_size),
+        return_sequences=True,
+        name="rnn",
+    )(inputs)
+    outputs = tf.keras.layers.Dense(output_size)(rnn_out)
+    return tf.keras.Model(inputs, outputs, name="VanillaRNN")
+\end{lstlisting}
+
+\subsection{Gradient Clipping e Monitoramento}
+
+\begin{lstlisting}[caption={Callback para diagnosticar norma do gradiente em RNNs}]
+class GradientNormCallback(tf.keras.callbacks.Callback):
+    """
+    Registra a norma global do gradiente a cada batch.
+    Fundamental para diagnosticar desvanecimento/explosao.
+    """
+
+    def __init__(self, log_freq: int = 50):
+        super().__init__()
+        self.log_freq = log_freq
+        self.grad_norms: list[float] = []
+        self._x_batch = None
+        self._y_batch = None
+
+    def on_train_batch_begin(self, batch, logs=None):
+        pass  # capturar dados via x_batch no model.fit nao exposto
+
+    def compute_grad_norm(self, x_batch, y_batch) -> float:
+        with tf.GradientTape() as tape:
+            y_pred = self.model(x_batch, training=False)
+            loss = self.model.compiled_loss(y_batch, y_pred)
+        grads = tape.gradient(loss, self.model.trainable_variables)
+        norms = [tf.norm(g) for g in grads if g is not None]
+        return float(tf.norm(norms).numpy())
+
+
+# Configuracao recomendada de otimizador para RNNs
+def make_optimizer(
+    lr: float = 1e-3,
+    clip_norm: float = 1.0,
+    weight_decay: float = 0.0,
+) -> tf.keras.optimizers.Optimizer:
+    if weight_decay > 0.0:
+        return tf.keras.optimizers.AdamW(
+            learning_rate=lr, clipnorm=clip_norm,
+            weight_decay=weight_decay,
+        )
+    return tf.keras.optimizers.Adam(
+        learning_rate=lr, clipnorm=clip_norm
+    )
+\end{lstlisting}
+
+\newpage
+% ============================================================
+\section{Aplicações e Casos de Uso}
+% ============================================================
+
+\subsection{Processamento de Linguagem Natural}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tarefa} & \textbf{Topologia} & \textbf{Arquitetura típica} \\
+\midrule
+Análise de sentimento & Many-to-One & BiLSTM + pooling \\
+POS Tagging / NER & Many-to-Many & BiLSTM + CRF \\
+Tradução automática & Seq2Seq & LSTM encoder-decoder + atenção \\
+Geração de texto & Many-to-Many (autoregressivo) & LSTM profunda \\
+Modelagem de linguagem & Many-to-Many & LSTM / GRU \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Séries Temporais}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Domínio} & \textbf{Tarefa} & \textbf{Recomendação} \\
+\midrule
+Finanças & Previsão de preços & GRU (rápido, eficiente) \\
+Saúde & Classificação de ECG & BiLSTM (contexto bidirecional) \\
+IoT / Sensores & Detecção de anomalia & LSTM com threshold \\
+Clima & Nowcasting & ConvLSTM (espaço + tempo) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{ConvLSTM: Fusão Espaço-Temporal}
+
+Para dados com estrutura tanto espacial quanto temporal (vídeo, dados
+meteorológicos em grade), Shi et al.\ (2015) propuseram a \textbf{ConvLSTM},
+que substitui as multiplicações matriciais da LSTM por convoluções:
+
+\[
+  \begin{bmatrix} i_t \\ f_t \\ o_t \\ \tilde{C}_t \end{bmatrix}
+  = \begin{bmatrix} \sigma \\ \sigma \\ \sigma \\ \tanh \end{bmatrix}
+  \!\left( W_h * H_{t-1} + W_x * X_t + b \right)
+\]
+
+onde $*$ denota convolução 2D. O estado de célula $C_t$ é um tensor 3D
+(canais $\times$ altura $\times$ largura).
+
+% ============================================================
+\section{Perspectiva Histórica e Evolução}
+% ============================================================
+
+\begin{center}
+\begin{tabular}{@{}cl@{}}
+\toprule
+\textbf{Ano} & \textbf{Marco} \\
+\midrule
+1986 & Rumelhart et al.: BPTT formalizado \\
+1990 & Elman Network: primeira RNN prática \\
+1997 & Hochreiter \& Schmidhuber: LSTM \\
+2014 & Cho et al.: GRU e Encoder-Decoder (Seq2Seq) \\
+2015 & Bahdanau et al.: Mecanismo de Atenção \\
+2017 & Vaswani et al.: Transformer (``Attention is All You Need'') \\
+2018 & BERT, GPT-1: era dos modelos pré-treinados \\
+2020 & GPT-3: escala e emergência nos LLMs \\
+2023 & Mamba/RWKV: ressurgimento de modelos baseados em estado \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Estado Atual: RNNs vs.\ Transformers}
+
+\begin{resultado}[title={Lição dos Últimos Anos}]
+Em NLP, Transformers superam LSTMs e GRUs consistentemente desde 2018 (BERT, GPT).
+Porém, RNNs e suas variantes permanecem relevantes em:
+\begin{itemize}
+  \item \textbf{Tempo real e streaming}: processamento passo a passo sem acesso ao futuro
+  \item \textbf{Séries temporais longas}: janela de contexto ilimitada sem custo quadrático
+  \item \textbf{Dispositivos limitados}: menor footprint de memória por token
+  \item \textbf{Híbridos recentes}: Mamba (2023), RWKV (2023) --- ``RNNs modernas'' que tentam unir a eficiência das RNNs com o poder dos Transformers
+\end{itemize}
+\end{resultado}
+
+\subsection{Mamba: O Ressurgimento das RNNs (2023)}
+
+Gu \& Dao (2023) introduziram o \textbf{Mamba}, baseado em \textit{State Space Models}
+(SSM), que demonstra desempenho competitivo com Transformers em linguagem com
+complexidade $O(n)$ em vez de $O(n^2)$. A ideia central: parametrizar seletivamente
+as matrizes de transição de estado com base na entrada (``selective SSMs'') ---
+efetivamente aprendendo a fazer ``atenção seletiva'' de forma recorrente eficiente.
+Isso sugere que o espaço de arquiteturas baseadas em estado ainda não foi totalmente explorado.
+
+\newpage
+% ============================================================
+\section{Exercícios}
+% ============================================================
+
+\begin{enumerate}[leftmargin=*, label=\textbf{\arabic*.}]
+
+  \item \textbf{[RNN Vanilla --- Cálculo Manual]}
+  Considere uma RNN com $n = 2$, $d = 3$, $T = 3$.
+  Dados:
+  \[
+    W_{hh} = 0.1 \cdot I_3, \quad
+    W_{xh} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}^\top, \quad
+    b_h = \mathbf{0}, \quad h_0 = \mathbf{0}
+  \]
+  e sequência $x_1 = [1,0]^\top$, $x_2 = [0,1]^\top$, $x_3 = [1,1]^\top$.
+  Calcule $h_1$, $h_2$ e $h_3$ manualmente.
+
+  \item \textbf{[Gradiente Desvanecente]}
+  Para uma RNN com $W_{hh}$ escalar igual a $\lambda$ e ativação identidade,
+  mostre algebricamente que $\frac{\partial h_T}{\partial h_0} = \lambda^T$.
+  Para quais valores de $\lambda$ o gradiente: (a) desvanece? (b) explode?
+  (c) é estável?
+
+  \item \textbf{[LSTM --- Casos Extremos]}
+  Analise o comportamento da LSTM quando: (a) $f_t \approx \mathbf{1}$,
+  $i_t \approx \mathbf{0}$; (b) $f_t \approx \mathbf{0}$, $i_t \approx \mathbf{1}$;
+  (c) $o_t \approx \mathbf{0}$. O que a rede aprendeu em cada caso?
+
+  \item \textbf{[GRU vs.\ LSTM]}
+  Mostre que quando $z_t = i_t$ e $1-z_t = f_t$ (com $f_t + i_t = 1$), a
+  equação de atualização da GRU é matematicamente equivalente à atualização
+  de $C_t$ na LSTM sem o portão de saída separado.
+
+  \item \textbf{[Implementação]}
+  Implemente em TensorFlow um modelo BiGRU com 2 camadas para classificação
+  de sentimento no dataset IMDB. Reporte: (a) curvas de perda treino/validação;
+  (b) acurácia no teste; (c) compare com GRU unidirecional usando mesmo número
+  de parâmetros totais (ajuste $d$ para compensar a bidireção).
+
+  \item \textbf{[Análise de Gradiente]}
+  Implemente uma RNN Vanilla e uma LSTM. Plote a norma do gradiente
+  $\|\partial \mathcal{L} / \partial h_1\|$ em função do comprimento de
+  sequência $T \in \{10, 20, 50, 100\}$ para ambas. Interprete o resultado.
+
+  \item \textbf{[Projeto 01]}
+  Implemente um modelo Seq2Seq (LSTM encoder-decoder) para tradução de
+  expressões aritméticas infix para postfix (e.g., ``3 + 4 * 2'' $\to$
+  ``3 4 2 * +''\!). Treine com dados sintéticos e avalie a acurácia por
+  sequência. Adicione o mecanismo de atenção de Bahdanau e compare.
+
+\item \textbf{[Projeto 02]}
+  Implemente um modelo BILSTM + Pooling para
+  fazer uma análise de sentimentos do dataset IMDb Large Movie
+  Review Dataset (Maas et al., 2011):
+    \begin{lstlisting}
+      (x_train, y_train), (x_test, y_test) = tf.keras.datasets.imdb.load_data(num_words=20000)
+    \end{lstlisting}
+
+\item \textbf{[Projeto 03]} 
+  Implemente uma GRU para realizar um \textit{forecasting} para
+  alguma ação a sua escolha usando o Yahoo Financias.
+  \begin{lstlisting}
+    import yfinance as yf
+    df = yf.download("BTC-USD", start="2018-01-01", end="2024-12-31", interval="1d")
+  \end{lstlisting}
+\end{enumerate}
+
+\newpage
+% ============================================================
+\section{Resumo e Referências}
+% ============================================================
+
+\subsection{Principais Equações --- Referência Rápida}
+
+\begin{center}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Modelo} & \textbf{Equação} & \textbf{Complexidade} \\
+\midrule
+RNN Vanilla & $h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b)$ & $O(d^2 + nd)$ \\[6pt]
+LSTM & $C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t$ & $O(4d(d+n))$ \\
+     & $h_t = o_t \odot \tanh(C_t)$ & \\[6pt]
+GRU & $h_t = (1-z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$ & $O(3d(d+n))$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Referências Fundamentais}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \item Hochreiter, S., \& Schmidhuber, J. (1997). \textit{Long short-term memory}. Neural Computation, 9(8), 1735--1780. [\textbf{Paper original da LSTM}]
+  \item Cho, K., et al. (2014). \textit{Learning phrase representations using RNN encoder-decoder for statistical machine translation}. arXiv:1406.1078. [\textbf{Paper original da GRU}]
+  \item Goodfellow, I., Bengio, Y., \& Courville, A. (2016). \textit{Deep Learning}. MIT Press. Cap.~10. [\textbf{Referência didática principal}]
+  \item Pascanu, R., Mikolov, T., \& Bengio, Y. (2013). \textit{On the difficulty of training recurrent neural networks}. ICML. [\textbf{Análise do gradiente desvanecente}]
+  \item Bahdanau, D., Cho, K., \& Bengio, Y. (2015). \textit{Neural machine translation by jointly learning to align and translate}. ICLR. [\textbf{Mecanismo de atenção}]
+  \item Gal, Y., \& Ghahramani, Z. (2016). \textit{A theoretically grounded application of dropout in recurrent neural networks}. NeurIPS. [\textbf{Dropout variacional}]
+  \item Shi, X., et al. (2015). \textit{Convolutional LSTM network: A machine learning approach for precipitation nowcasting}. NeurIPS. [\textbf{ConvLSTM}]
+  \item Gu, A., \& Dao, T. (2023). \textit{Mamba: Linear-time sequence modeling with selective state spaces}. arXiv:2312.00752. [\textbf{SSMs modernos}]
+\end{enumerate}
+
+\end{document}
